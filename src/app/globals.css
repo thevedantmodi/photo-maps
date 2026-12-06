@@ -939,8 +939,7 @@ a:hover > .arrow {
    A year as a story, one slide at a time. Motion is the landing page's: rows slide in
    from the left and off to the right (row-in / row-out, with the entrance scale from
    AGENTS.md), photos develop and un-develop, rules draw, the cover's year echoes like the
-   title. Going back mirrors the rows. Milestones are drawn inverted, with the gallery
-   lights dimming on the way in. */
+   title. Going back mirrors the rows. */
 
 .wr {
   position: fixed;
@@ -968,48 +967,6 @@ a:hover > .arrow {
   .wr-frame {
     box-shadow: var(--pop-shadow);
   }
-}
-
-/* Milestones: the slide in the other theme's colours. */
-:root[data-theme="dark"] .wr[data-invert="true"] .wr-frame,
-:root:not([data-theme]) .wr[data-invert="true"] .wr-frame {
-  --bg: #ededeb;
-  --ink: #141414;
-  --muted: #636361;
-  --rule: #c4c4c0;
-  --faint: #dededb;
-}
-
-:root[data-theme="light"] .wr[data-invert="true"] .wr-frame {
-  --bg: #1c1c1c;
-  --ink: #ededed;
-  --muted: #9a9a9a;
-  --rule: #3a3a3a;
-  --faint: #262626;
-}
-
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme]) .wr[data-invert="true"] .wr-frame {
-    --bg: #1c1c1c;
-    --ink: #ededed;
-    --muted: #9a9a9a;
-    --rule: #3a3a3a;
-    --faint: #262626;
-  }
-}
-
-/* The gallery lights: a moment of dark on the way into or out of a milestone. */
-.wr-lights {
-  position: fixed;
-  inset: 0;
-  z-index: 3;
-  background: #000;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.wr-lights[data-on="true"] {
-  animation: wr-lights 560ms ease both;
 }
 
 .wr-top {
@@ -1254,6 +1211,36 @@ a:hover > .arrow {
 .wr-r32 { aspect-ratio: 3 / 2; }
 .wr-r53 { aspect-ratio: 5 / 3; }
 .wr-r169 { aspect-ratio: 16 / 9; }
+
+/* Fitting a short screen: photos give up height (cropping a little tighter, and evenly)
+   rather than pushing the slide past the bottom; words and captions keep theirs. */
+.wr-body > *,
+.wr-fig > * {
+  flex-shrink: 0;
+}
+
+.wr-body > .wr-dev,
+.wr-body > .wr-fig,
+.wr-body > .wr-cols-2,
+.wr-body > .wr-cols-3,
+.wr-fig > .wr-dev {
+  flex-shrink: 1;
+  min-height: 0;
+}
+
+.wr-fig > .wr-dev {
+  flex-grow: 1;
+}
+
+.wr-body > .wr-cols-2,
+.wr-body > .wr-cols-3 {
+  grid-auto-rows: minmax(0, 1fr);
+}
+
+.wr-cols-2 > .wr-fig,
+.wr-cols-3 > .wr-fig {
+  min-height: 0;
+}
 .wr-thumb { width: 72px; height: 54px; }
 
 .wr-cols-2,
@@ -1603,12 +1590,6 @@ a:hover > .arrow {
 @keyframes wr-row-out-back {
   from { opacity: 1; transform: none; }
   to { opacity: 0; transform: translateX(-110%); }
-}
-
-@keyframes wr-lights {
-  0% { opacity: 0; }
-  40% { opacity: 0.85; }
-  100% { opacity: 0; }
 }
 
 /* Reduced motion makes every animation instant (below), but a slide's time running out

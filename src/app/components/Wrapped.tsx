@@ -1,11 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { animate, motion, useMotionValue, type PanInfo } from 'framer-motion';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 
 import Mark from './Mark';
+import { rememberOpen } from '@/lib/photoTransition';
 import { yearQuery } from '@/lib/yearParam';
 import type { WrappedPhoto, WrappedSlide, WrappedStory } from '@/lib/wrapped';
 
@@ -21,6 +22,9 @@ const HOLD_TO_PAUSE_MS = 220;
 const SWIPE_PX = 70;
 const SWIPE_VELOCITY = 450;
 
+/** The story's year, for the photo links (stepping through the photo page stays in it). */
+const YearContext = createContext<number | null>(null);
+
 const reducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -29,12 +33,24 @@ function row(i: number): React.CSSProperties {
   return { '--i': i } as React.CSSProperties;
 }
 
+/**
+ * A photo on a slide. Clicking it opens its page, drawn over the story
+ * (wrapped/[year]/@modal) and grown out of this thumbnail, as from the map.
+ */
 function Photo({ photo, className, i = 0 }: { photo: WrappedPhoto; className?: string; i?: number }) {
+  const year = useContext(YearContext);
   return (
-    <span className={`wr-dev ${className ?? ''}`} style={row(i)}>
+    <Link
+      href={`/p/${photo.slug}${yearQuery(year)}`}
+      scroll={false}
+      className={`wr-dev wr-photo ${className ?? ''}`}
+      style={row(i)}
+      draggable={false}
+      onClick={(e) => rememberOpen(photo.slug, e.currentTarget)}
+    >
       {/* eslint-disable-next-line @next/next/no-img-element -- served from R2, already sized */}
-      <img src={photo.src} alt={photo.alt} />
-    </span>
+      <img src={photo.src} alt={photo.alt} draggable={false} />
+    </Link>
   );
 }
 
@@ -68,9 +84,6 @@ function Body({ slide, year, onReplay, onShare }: { slide: WrappedSlide; year: n
                 </span>
               ))}
             </h1>
-            <p className="wr-sub wr-in" style={row(5)}>
-              {slide.tagline}
-            </p>
           </div>
           <div className="wr-byline wr-rule wr-in" style={row(6)}>
             <span>Vedant Modi</span>
@@ -338,7 +351,7 @@ function Body({ slide, year, onReplay, onShare }: { slide: WrappedSlide; year: n
             </p>
           </div>
           <Photo photo={slide.hero} className="wr-r169" i={1} />
-          <ol className="wr-cols-3 wr-shots wr-push">
+          <ol className="wr-cols-3 wr-shots">
             {slide.shots.map((s, i) => (
               <li key={s.photo.slug} className="wr-fig">
                 <Photo photo={s.photo} className="wr-r11" i={i + 2} />
@@ -421,22 +434,20 @@ export default function Wrapped({ story }: { story: WrappedStory }) {
   const [paused, setPaused] = useState(false);
   const [held, setHeld] = useState(false);
   const [hidden, setHidden] = useState(false);
-  const [lights, setLights] = useState(0);
   const [note, setNote] = useState<string | null>(null);
   const x = useMotionValue(0);
   const holdTimer = useRef<number | null>(null);
   const dragged = useRef(false);
 
   const slide = slides[index];
-  const inverted = slide.kind === 'milestone';
+  // A photo page is open over the story (wrapped/[year]/@modal): hold the slide.
+  const pathname = usePathname();
+  const photoOpen = pathname.startsWith('/p/');
 
   const go = useCallback(
     (to: number) => {
       if (leaving || to < 0 || to >= count || to === index) return;
-      const next = slides[to];
       setDir(to > index ? 1 : -1);
-      // Gallery lights: the page dims for a moment on the way into or out of a milestone.
-      if (next.kind === 'milestone' || slides[index].kind === 'milestone') setLights((n) => n + 1);
       if (reducedMotion()) {
         setIndex(to);
         return;
@@ -447,7 +458,7 @@ export default function Wrapped({ story }: { story: WrappedStory }) {
         setLeaving(false);
       }, LEAVE_MS);
     },
-    [count, index, leaving, slides],
+    [count, index, leaving],
   );
 
   // A slide's timer starts once its rows and photos have come in.
@@ -469,6 +480,7 @@ export default function Wrapped({ story }: { story: WrappedStory }) {
   }, [router]);
 
   useEffect(() => {
+    if (photoOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLElement && e.target.closest('a, button, input, textarea')) {
         if (e.key === ' ' || e.key === 'Enter') return;
@@ -483,9 +495,9 @@ export default function Wrapped({ story }: { story: WrappedStory }) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [close, go, index]);
+  }, [close, go, index, photoOpen]);
 
-  const running = entered && !leaving && !paused && !held && !hidden && index < count - 1;
+  const running = entered && !leaving && !paused && !held && !hidden && !photoOpen && index < count - 1;
 
   const onPointerDown = () => {
     holdTimer.current = window.setTimeout(() => setHeld(true), HOLD_TO_PAUSE_MS);
@@ -556,8 +568,8 @@ export default function Wrapped({ story }: { story: WrappedStory }) {
   };
 
   return (
-    <main className="wr" data-invert={inverted}>
-      <div className="wr-lights" key={lights} data-on={lights > 0} aria-hidden="true" />
+    <YearContext.Provider value={year}>
+    <main className="wr">
       <div className="wr-frame">
         <div className="wr-top">
           <div
@@ -609,6 +621,14 @@ export default function Wrapped({ story }: { story: WrappedStory }) {
           onPointerDown={onPointerDown}
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
+          onClickCapture={(e) => {
+            if (held || dragged.current) {
+              e.preventDefault();
+              e.stopPropagation();
+              setHeld(false);
+              dragged.current = false;
+            }
+          }}
           onClick={onTap}
         >
           <section
@@ -634,5 +654,6 @@ export default function Wrapped({ story }: { story: WrappedStory }) {
         </div>
       </div>
     </main>
+    </YearContext.Provider>
   );
 }

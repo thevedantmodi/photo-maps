@@ -27,7 +27,7 @@ interface Captioned {
 }
 
 export type WrappedSlide =
-  | { kind: 'cover'; key: string; label: string; tagline: string }
+  | { kind: 'cover'; key: string; label: string }
   | { kind: 'count'; key: string; label: string; heading: string; photos: number; locations: number }
   | { kind: 'trip'; key: string; label: string; eyebrow: string; title: string; line: string; hero: WrappedPhoto; strip: Captioned[] }
   | {
@@ -87,7 +87,6 @@ interface YearConfig {
    * dates on the site stay as they are; they're left out of the biggest-day count.
    */
   extraSlugs: string[];
-  tagline: string;
   countries: number;
   /** A camera that first appears this year: the milestone counts the photos made with it. */
   newCamera: string;
@@ -97,7 +96,7 @@ interface YearConfig {
   firstTripEnds: string;
   /** New York City, for counting the city's photos after the move (not the trips out). */
   city: { from: string; south: number; north: number; west: number; east: number };
-  /** Short names for the biggest day's photos, by slug. */
+  /** The biggest day's photos shown under the hero (three, in this order), with short names. */
   dayLabels: Record<string, string>;
   dayPlace: string;
   dayHero: string;
@@ -125,7 +124,6 @@ const WRAPPED: Record<number, YearConfig> = {
       'harbin-iceandsnowworld01',
       'harbin-iceandsnowworld04',
     ],
-    tagline: 'From Harbin to the Hudson.',
     countries: 2,
     newCamera: 'Sony α7C II',
     lightOverrides: { 'nyc-rockefellertree': 'night' },
@@ -139,10 +137,7 @@ const WRAPPED: Record<number, YearConfig> = {
     },
     dayLabels: {
       'yosemite-valleyview': 'Lunch in the valley',
-      'yosemite-yosemitefalls': 'Yosemite Falls',
       'elcapitan-climb': 'Climbers on El Cap',
-      'yosemite-treegradient': 'Firewatch trees',
-      'yosemite-elcapitanzoom': 'El Cap at sunset',
       'yosemite-waningcrescent': 'Moonrise',
     },
     dayPlace: 'Yosemite',
@@ -190,7 +185,7 @@ const WRAPPED: Record<number, YearConfig> = {
         kind: 'milestone',
         label: 'New camera',
         date: '14 June 2026',
-        title: 'Finally got a camera',
+        title: 'Huge new upgrade',
         figure: { photo: p('santacruz-seagullfamily'), caption: 'My first photo with the Sony α7C II', note: '28 June' },
         line: 'newCamera',
       } as Loose,
@@ -241,7 +236,7 @@ const WRAPPED: Record<number, YearConfig> = {
         label: 'Four seasons',
         title: 'Winter in Harbin, spring on the coast, summer under the Milky Way, fall in the Catskills.',
         items: [
-          { photo: p('harbin-iceandsnowworld04'), caption: 'Winter', note: 'Harbin' },
+          { photo: p('harbin-vedant01'), caption: 'Winter', note: 'Harbin' },
           { photo: p('morrobay-morning'), caption: 'Spring', note: 'Morro Bay' },
           { photo: p('leevining-night-01'), caption: 'Summer', note: 'Mono Lake' },
           { photo: p('catskills-bench-01'), caption: 'Fall', note: 'The Catskills' },
@@ -395,7 +390,7 @@ export function getWrapped(photos: Photo[], year: number, now = new Date()): Wra
     const s = raw as Loose & { kind: string; label: string };
     switch (s.kind) {
       case 'cover':
-        slides.push({ kind: 'cover', key, label: s.label, tagline: config.tagline });
+        slides.push({ kind: 'cover', key, label: s.label });
         break;
       case 'computed': {
         const what = (s as unknown as { what: string }).what;
@@ -413,8 +408,13 @@ export function getWrapped(photos: Photo[], year: number, now = new Date()): Wra
           });
         } else if (what === 'day') {
           const hero = ref({ slug: config.dayHero });
-          const shots = bigPhotos
-            .filter((ph) => ph.friendly_name !== config.dayHero)
+          // The chosen three if that day is still the biggest, else its first three.
+          const others = bigPhotos.filter((ph) => ph.friendly_name !== config.dayHero);
+          const chosen = Object.keys(config.dayLabels)
+            .map((slug) => others.find((ph) => ph.friendly_name === slug))
+            .filter((ph): ph is Photo => ph != null);
+          const shots = (chosen.length > 0 ? chosen : others)
+            .slice(0, 3)
             .map((ph) => ({
               photo: { slug: ph.friendly_name, src: ph.large_url, alt: photoAlt(ph) },
               caption: config.dayLabels[ph.friendly_name] ?? ph.caption ?? '',
