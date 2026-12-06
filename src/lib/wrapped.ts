@@ -56,6 +56,15 @@ export type WrappedSlide =
   | { kind: 'stack'; key: string; label: string; eyebrow: string; title: string; items: Captioned[] }
   | { kind: 'seasons'; key: string; label: string; title: string; items: Captioned[] }
   | {
+      kind: 'range';
+      key: string;
+      label: string;
+      /** Degrees between the two ends, in °C and °F. */
+      span: { c: number; f: number };
+      ends: { photo: WrappedPhoto; reading: string; place: string; date: string }[];
+      source: string;
+    }
+  | {
       kind: 'light';
       key: string;
       label: string;
@@ -110,6 +119,21 @@ interface YearConfig {
 
 const p = (slug: string) => ({ slug });
 type Ref = { slug: string };
+
+/**
+ * One end of the temperature range: a day's low (the cold end) or high (the hot end) where
+ * a photo was taken. Readings are set by hand from a weather station's daily record, since
+ * the photos carry no weather; they're the day's extreme, not the moment of the shot.
+ */
+interface RangeEnd {
+  photo: Ref;
+  place: string;
+  date: string;
+  celsius: number;
+}
+
+/** −24.3 → "−24°C" (a real minus sign). */
+const degrees = (c: number) => `${Math.round(c) < 0 ? '−' : ''}${Math.abs(Math.round(c))}°C`;
 
 // Slides that only need photos are written with refs ({ slug }); getWrapped swaps them
 // for the photos themselves. Kept loose here so the config reads like the story.
@@ -246,6 +270,14 @@ const WRAPPED: Record<number, YearConfig> = {
           { photo: p('leevining-night-01'), caption: 'Summer', note: 'Mono Lake' },
           { photo: p('catskills-bench-01'), caption: 'Fall', note: 'The Catskills' },
         ],
+      } as Loose,
+      {
+        kind: 'range',
+        label: 'Coldest to hottest',
+        // NOAA GHCN daily records: Harbin (CHM00050953) and downtown Los Angeles (USW00093134).
+        cold: { photo: p('harbin-icecastle'), place: 'Harbin', date: '31 December', celsius: -24.3 },
+        hot: { photo: p('losangeles-griffithobservatory'), place: 'Los Angeles', date: '17 March', celsius: 36.7 },
+        source: 'Daily low and high from local weather stations.',
       } as Loose,
       { kind: 'computed', what: 'light', label: 'The light' },
       { kind: 'computed', what: 'day', label: 'Biggest day' },
@@ -509,6 +541,27 @@ export function getWrapped(photos: Photo[], year: number, now = new Date()): Wra
       case 'seasons':
         slides.push({ kind: 'seasons', key, label: s.label, title: s.title as string, items: captioned(s.items as Captioned[]) });
         break;
+      case 'range': {
+        const cold = s.cold as RangeEnd;
+        const hot = s.hot as RangeEnd;
+        const coldPhoto = ref(cold.photo);
+        const hotPhoto = ref(hot.photo);
+        if (!coldPhoto || !hotPhoto) break;
+        // From the rounded ends, so the slide's numbers add up: −24 and 37 make 61.
+        const c = Math.round(hot.celsius) - Math.round(cold.celsius);
+        slides.push({
+          kind: 'range',
+          key,
+          label: s.label,
+          span: { c, f: Math.round(c * 1.8) },
+          ends: [
+            { photo: coldPhoto, reading: `Low of ${degrees(cold.celsius)}`, place: cold.place, date: cold.date },
+            { photo: hotPhoto, reading: `High of ${degrees(hot.celsius)}`, place: hot.place, date: hot.date },
+          ],
+          source: s.source as string,
+        });
+        break;
+      }
     }
   });
 

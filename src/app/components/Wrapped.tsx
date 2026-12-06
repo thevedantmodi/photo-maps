@@ -293,6 +293,36 @@ function Body({ slide, year, onReplay, onShare }: { slide: WrappedSlide; year: n
         </div>
       );
 
+    case 'range':
+      return (
+        <div className="wr-body wr-spread">
+          <div className="wr-stack wr-tight">
+            <div className="wr-figure-row wr-start wr-in" style={row(0)}>
+              <span className="wr-big wr-big-s">{slide.span.c}°C</span>
+              <span className="wr-label">or {slide.span.f}°F</span>
+            </div>
+            <h1 className="wr-heading wr-in" style={row(1)}>
+              between my coldest and hottest days.
+            </h1>
+          </div>
+          <div className="wr-cols-2 wr-wide-gap">
+            {slide.ends.map((end, i) => (
+              <figure key={end.photo.slug} className="wr-fig">
+                <Photo photo={end.photo} className="wr-r45" i={i + 1} />
+                <figcaption className="wr-cap-block wr-rule wr-in" style={row(i + 2)}>
+                  <span className="wr-label">{end.reading}</span>
+                  <strong>{end.place}</strong>
+                  <span className="wr-muted">{end.date}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <span className="wr-muted wr-small wr-in" style={row(4)}>
+            {slide.source}
+          </span>
+        </div>
+      );
+
     case 'light':
       return (
         <div className="wr-body wr-spread">
