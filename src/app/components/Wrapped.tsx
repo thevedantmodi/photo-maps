@@ -203,11 +203,6 @@ function Body({ slide, year, onReplay, onShare }: { slide: WrappedSlide; year: n
               <Photo key={ph.slug} photo={ph} className="wr-r11" i={i + 1} />
             ))}
           </div>
-          <ul className="wr-places wr-rule wr-push wr-in" style={row(4)}>
-            {slide.places.map((place) => (
-              <li key={place}>{place}</li>
-            ))}
-          </ul>
         </div>
       );
 
@@ -252,14 +247,6 @@ function Body({ slide, year, onReplay, onShare }: { slide: WrappedSlide; year: n
               <Photo key={ph.slug} photo={ph} className="wr-r11" i={i + 2} />
             ))}
           </div>
-          <ul className="wr-list wr-push">
-            {slide.areas.map((a, i) => (
-              <li key={a.name} className="wr-in" style={row(i + 3)}>
-                <strong>{a.name}</strong>
-                <span className="wr-muted">{a.note}</span>
-              </li>
-            ))}
-          </ul>
         </div>
       );
 
@@ -315,7 +302,7 @@ function Body({ slide, year, onReplay, onShare }: { slide: WrappedSlide; year: n
               <span className="wr-label">of my {slide.total} photos</span>
             </div>
             <h1 className="wr-heading wr-in" style={row(1)}>
-              were taken at the edges of the day.
+              were taken at dusk.
             </h1>
           </div>
           <ul className="wr-light">

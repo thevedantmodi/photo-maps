@@ -1392,31 +1392,6 @@ a:hover > .arrow {
   letter-spacing: 0.02em;
 }
 
-.wr-places {
-  margin: 0;
-  padding: 10px 0 0;
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-}
-
-.wr-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.wr-list li {
-  display: flex;
-  justify-content: space-between;
-  padding: 7px 0;
-  border-top: 1px solid var(--rule);
-}
-
-.wr-list li:first-child { border-top-color: var(--ink); }
-.wr-list li:last-child { border-bottom: 1px solid var(--rule); }
-
 /* The light. */
 .wr-light {
   margin: 0;

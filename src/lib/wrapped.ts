@@ -41,7 +41,7 @@ export type WrappedSlide =
       side: Captioned;
     }
   | { kind: 'milestone'; key: string; label: string; date: string; title: string; figure: Captioned; line?: string }
-  | { kind: 'grid'; key: string; label: string; eyebrow: string; title: string; line: string; photos: WrappedPhoto[]; places: string[] }
+  | { kind: 'grid'; key: string; label: string; eyebrow: string; title: string; line: string; photos: WrappedPhoto[] }
   | { kind: 'pair'; key: string; label: string; title: string; items: (Captioned & { when: string })[] }
   | {
       kind: 'city';
@@ -52,7 +52,6 @@ export type WrappedSlide =
       line: string;
       hero: WrappedPhoto;
       small: WrappedPhoto[];
-      areas: { name: string; note: string }[];
     }
   | { kind: 'stack'; key: string; label: string; eyebrow: string; title: string; items: Captioned[] }
   | { kind: 'seasons'; key: string; label: string; title: string; items: Captioned[] }
@@ -81,14 +80,6 @@ export interface WrappedStory {
 
 type Light = 'sunset' | 'golden' | 'blue' | 'night';
 
-interface Area {
-  name: string;
-  lat: number;
-  lon: number;
-  /** How far from the centre a photo still counts, in km. */
-  radiusKm: number;
-}
-
 interface YearConfig {
   /**
    * Photos dated outside the year that count in it anyway. 2026: the six Ice and Snow
@@ -105,7 +96,7 @@ interface YearConfig {
   /** The first trip: photos up to and including this day. */
   firstTripEnds: string;
   /** New York City, for counting the city's photos after the move (not the trips out). */
-  city: { from: string; south: number; north: number; west: number; east: number; areas: Area[] };
+  city: { from: string; south: number; north: number; west: number; east: number };
   /** Short names for the biggest day's photos, by slug. */
   dayLabels: Record<string, string>;
   dayPlace: string;
@@ -145,11 +136,6 @@ const WRAPPED: Record<number, YearConfig> = {
       north: 40.88,
       west: -74.26,
       east: -73.7,
-      areas: [
-        { name: 'Hudson Yards', lat: 40.7545, lon: -74.0003, radiusKm: 0.3 },
-        { name: 'Central Park', lat: 40.7705, lon: -73.9734, radiusKm: 0.7 },
-        { name: 'Long Island City', lat: 40.7461, lon: -73.9593, radiusKm: 0.8 },
-      ],
     },
     dayLabels: {
       'yosemite-valleyview': 'Lunch in the valley',
@@ -215,7 +201,6 @@ const WRAPPED: Record<number, YearConfig> = {
         title: 'California summer.',
         line: 'From the lake to the coast to the stars, before the move east.',
         photos: [p('pacifica-sunset01'), p('sonomacoast-cliffs'), p('pointarena-lighthouse01'), p('laketahoe-paddleboarding')],
-        places: ['Lake Tahoe', 'Santa Cruz', 'Pacifica', 'The Sonoma coast', 'Point Arena', 'Mono Lake'],
       } as Loose,
       {
         kind: 'pair',
@@ -295,14 +280,6 @@ const dayOf = (photo: Photo) => (photo.date ?? '').slice(0, 10);
 function dayName(day: string): string {
   const [, m, d] = day.split('-').map(Number);
   return `${d} ${MONTHS[m - 1]}`;
-}
-
-function km(aLat: number, aLon: number, bLat: number, bLon: number): number {
-  const r = (x: number) => (x * Math.PI) / 180;
-  const h =
-    Math.sin(r(bLat - aLat) / 2) ** 2 +
-    Math.cos(r(aLat)) * Math.cos(r(bLat)) * Math.sin(r(bLon - aLon) / 2) ** 2;
-  return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
 /**
@@ -408,25 +385,6 @@ export function getWrapped(photos: Photo[], year: number, now = new Date()): Wra
       ph.lon >= city.west &&
       ph.lon <= city.east,
   );
-  const areaRows = city.areas.map((a) => {
-    const here = cityPhotos.filter((ph) => km(ph.lat!, ph.lon!, a.lat, a.lon) <= a.radiusKm);
-    return { area: a, photos: here };
-  });
-  const inAreas = new Set(areaRows.flatMap((r) => r.photos.map((ph) => ph.friendly_name)));
-  const elsewhere = cityPhotos.filter((ph) => !inAreas.has(ph.friendly_name)).length;
-  const areas = [
-    ...areaRows
-      .filter((r) => r.photos.length > 0)
-      .map((r) => {
-        const visits = new Set(r.photos.map(dayOf)).size;
-        const n = r.photos.length;
-        return {
-          name: r.area.name,
-          note: `${n} ${n === 1 ? 'photo' : 'photos'}${visits > 1 && visits < n ? `, ${visits} visits` : ''}`,
-        };
-      }),
-    ...(elsewhere > 0 ? [{ name: 'Around Manhattan', note: `${elsewhere} ${elsewhere === 1 ? 'photo' : 'photos'}` }] : []),
-  ];
 
   const firstTrip = inYear.filter((ph) => extras.has(ph.friendly_name) || dayOf(ph) <= config.firstTripEnds).length;
   const card = refs(config.card.map((slug) => ({ slug })));
@@ -525,7 +483,6 @@ export function getWrapped(photos: Photo[], year: number, now = new Date()): Wra
           title: s.title as string,
           line: s.line as string,
           photos: refs(s.photos as Ref[]),
-          places: s.places as string[],
         });
         break;
       case 'pair':
@@ -543,7 +500,6 @@ export function getWrapped(photos: Photo[], year: number, now = new Date()): Wra
           line: `${cityPhotos.length} photos since I moved.`,
           hero,
           small: refs(s.small as Ref[]),
-          areas,
         });
         break;
       }
