@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/share/**": ["./src/app/fonts/**"],
     "/api/admin/**": ["./src/app/fonts/**"],
+    "/api/wrapped/**": ["./src/app/fonts/**"],
   },
 };
 

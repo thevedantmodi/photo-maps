@@ -935,6 +935,724 @@ a:hover > .arrow {
   }
 }
 
+/* ── Wrapped (/wrapped/<year>, see Wrapped.tsx) ───────────────────────────
+   A year as a story, one slide at a time. Motion is the landing page's: rows slide in
+   from the left and off to the right (row-in / row-out, with the entrance scale from
+   AGENTS.md), photos develop and un-develop, rules draw, the cover's year echoes like the
+   title. Going back mirrors the rows. Milestones are drawn inverted, with the gallery
+   lights dimming on the way in. */
+
+.wr {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  background: var(--map);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.wr-frame {
+  position: relative;
+  z-index: 1;
+  width: min(100vw, calc(100dvh * 9 / 16));
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@media (min-width: 768px) {
+  .wr-frame {
+    box-shadow: var(--pop-shadow);
+  }
+}
+
+/* Milestones: the slide in the other theme's colours. */
+:root[data-theme="dark"] .wr[data-invert="true"] .wr-frame,
+:root:not([data-theme]) .wr[data-invert="true"] .wr-frame {
+  --bg: #ededeb;
+  --ink: #141414;
+  --muted: #636361;
+  --rule: #c4c4c0;
+  --faint: #dededb;
+}
+
+:root[data-theme="light"] .wr[data-invert="true"] .wr-frame {
+  --bg: #1c1c1c;
+  --ink: #ededed;
+  --muted: #9a9a9a;
+  --rule: #3a3a3a;
+  --faint: #262626;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .wr[data-invert="true"] .wr-frame {
+    --bg: #1c1c1c;
+    --ink: #ededed;
+    --muted: #9a9a9a;
+    --rule: #3a3a3a;
+    --faint: #262626;
+  }
+}
+
+/* The gallery lights: a moment of dark on the way into or out of a milestone. */
+.wr-lights {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wr-lights[data-on="true"] {
+  animation: wr-lights 560ms ease both;
+}
+
+.wr-top {
+  padding: max(16px, env(safe-area-inset-top)) 16px 0;
+}
+
+.wr-progress {
+  display: flex;
+  gap: 3px;
+}
+
+.wr-seg {
+  flex: 1 1 0;
+  height: 2px;
+  background: var(--rule);
+  overflow: hidden;
+}
+
+.wr-seg-fill {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.wr-seg-fill[data-state="done"] {
+  transform: none;
+}
+
+/* The one motion not on --ease: the slide's time running out, at a steady rate. */
+.wr-seg-fill[data-state="now"] {
+  animation: draw linear both paused;
+}
+
+.wr-seg-fill[data-running="true"] {
+  animation-play-state: running;
+}
+
+.wr-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4px;
+}
+
+.wr-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wr-controls {
+  display: flex;
+  gap: 12px;
+}
+
+.wr-controls button {
+  appearance: none;
+  height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.wr-stage {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+.wr-slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.wr-body {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 32px 16px 24px;
+}
+
+.wr-spread {
+  justify-content: space-between;
+}
+
+.wr-bleed {
+  padding: 20px 0 24px;
+}
+
+.wr-pad {
+  padding: 0 16px;
+}
+
+.wr-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.wr-tight {
+  gap: 10px;
+}
+
+.wr-push {
+  margin-top: auto;
+}
+
+.wr-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.wr-title {
+  margin: 0;
+  font-size: 46px;
+  line-height: 0.92;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.wr-xl {
+  font-size: 56px;
+  line-height: 0.9;
+}
+
+.wr-sub {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.wr-heading {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.05;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.wr-seasons-title {
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+.wr-big {
+  font-size: 160px;
+  line-height: 0.8;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+}
+
+.wr-big-s {
+  font-size: 140px;
+}
+
+.wr-figure-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.wr-figure-row .wr-label {
+  padding-bottom: 6px;
+}
+
+.wr-start {
+  justify-content: flex-start;
+  gap: 14px;
+}
+
+.wr-muted {
+  color: var(--muted);
+}
+
+.wr-ink {
+  color: var(--ink);
+}
+
+/* A ruled line above, drawn left to right as its row comes in. */
+.wr-rule {
+  position: relative;
+  padding-top: 8px;
+}
+
+.wr-rule::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--ink);
+  transform-origin: left;
+  animation: draw 700ms var(--ease) calc(150ms + var(--i, 0) * 60ms) both;
+}
+
+.wr-fig {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wr-dev {
+  display: block;
+  overflow: hidden;
+  background: var(--faint);
+}
+
+.wr-dev img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wr-hero { height: min(270px, 32dvh); }
+.wr-hero-short { height: min(240px, 28dvh); }
+.wr-r11 { aspect-ratio: 1; }
+.wr-r45 { aspect-ratio: 4 / 5; }
+.wr-r35 { aspect-ratio: 3 / 5; }
+.wr-r32 { aspect-ratio: 3 / 2; }
+.wr-r53 { aspect-ratio: 5 / 3; }
+.wr-r169 { aspect-ratio: 16 / 9; }
+.wr-thumb { width: 72px; height: 54px; }
+
+.wr-cols-2,
+.wr-cols-3 {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wr-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wr-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.wr-wide-gap { column-gap: 12px; }
+.wr-season-grid { gap: 14px 10px; }
+.wr-shots { row-gap: 10px; }
+
+.wr-cap {
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wr-cap-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wr-cap-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wr-small {
+  font-size: 12px;
+}
+
+/* The cover. */
+.wr-cover {
+  justify-content: space-between;
+  padding-top: 56px;
+}
+
+.wr-echo {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: clamp(80px, 28vw, 112px);
+  line-height: 0.9;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+}
+
+.wr-echo-row {
+  margin-left: calc((var(--i) - 1) * 24px);
+  color: var(--row-color);
+  animation:
+    wr-row-in 450ms var(--ease) calc(150ms + var(--i) * 60ms) both,
+    row-dim 400ms ease calc(450ms + var(--i) * 60ms) both;
+}
+
+.wr-echo-row:nth-child(1) { --row-color: var(--ink); }
+.wr-echo-row:nth-child(2) { --row-color: var(--echo-1); }
+.wr-echo-row:nth-child(3) { --row-color: var(--echo-2); }
+.wr-echo-row:nth-child(4) { --row-color: var(--echo-3); }
+
+.wr-byline {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-top: 12px;
+}
+
+/* Spring break's route. */
+.wr-route {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 16px;
+  align-items: end;
+}
+
+.wr-stops {
+  grid-column: 1 / span 7;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wr-route .wr-fig {
+  grid-column: 8 / span 5;
+}
+
+.wr-stops li {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0 6px 18px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.wr-stops li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 11px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.wr-stops li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 11px;
+  bottom: -11px;
+  width: 1px;
+  background: var(--ink);
+}
+
+.wr-stop-name {
+  font-weight: 700;
+}
+
+.wr-milestone-head {
+  display: flex;
+  justify-content: flex-end;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.wr-places {
+  margin: 0;
+  padding: 10px 0 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+.wr-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wr-list li {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.wr-list li:first-child { border-top-color: var(--ink); }
+.wr-list li:last-child { border-bottom: 1px solid var(--rule); }
+
+/* The light. */
+.wr-light {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wr-light li {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 14px;
+  padding: 8px 0;
+}
+
+.wr-count {
+  font-size: 28px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.wr-shutter {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 10px;
+}
+
+/* The outro. */
+.wr-outro-top {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 16px;
+  align-items: end;
+}
+
+.wr-outro-title {
+  grid-column: 1 / span 7;
+  font-size: 44px;
+}
+
+.wr-mini {
+  grid-column: 8 / span 5;
+  aspect-ratio: 9 / 16;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--faint);
+  border: 1px solid var(--rule);
+}
+
+.wr-mini-year {
+  display: block;
+  font-size: 30px;
+  line-height: 0.9;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+}
+
+.wr-mini-label {
+  display: block;
+  font-size: 8px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.wr-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.wr-mini-grid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.wr-mini-foot {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 3px;
+  border-top: 1px solid var(--ink);
+  font-size: 8px;
+}
+
+.wr-share {
+  appearance: none;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  border: 0;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wr-nav {
+  display: flex;
+  flex-direction: column;
+}
+
+.wr-nav a,
+.wr-nav button {
+  appearance: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 56px;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--ink);
+  background: none;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wr-nav > :last-child {
+  border-bottom: 1px solid var(--ink);
+}
+
+.wr-nav .wr-muted {
+  color: var(--muted);
+}
+
+.wr-foot {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0 16px max(24px, env(safe-area-inset-bottom));
+}
+
+.wr-foot > div {
+  padding: 10px 12px;
+  border-top: 1px solid var(--ink);
+  border-left: 1px solid var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wr-foot > div:last-child {
+  border-right: 1px solid var(--ink);
+  text-align: right;
+}
+
+.wr-foot .wr-muted {
+  margin-right: 16px;
+}
+
+/* Coming in: rows from the left, photos developing, 60 ms and 90 ms apart. */
+.wr-in {
+  animation: wr-row-in 450ms var(--ease) calc(150ms + var(--i, 0) * 60ms) both;
+}
+
+.wr-dev {
+  animation: develop 600ms var(--ease) calc(200ms + var(--i, 0) * 90ms) both;
+}
+
+/* Going back: the rows come from the right. */
+.wr-slide[data-dir="-1"] .wr-in {
+  animation-name: wr-row-in-back;
+}
+
+.wr-slide[data-dir="-1"] .wr-echo-row {
+  animation-name: wr-row-in-back, row-dim;
+}
+
+/* Leaving: the landing page's exit. */
+.wr-slide[data-leaving="true"] .wr-in,
+.wr-slide[data-leaving="true"] .wr-echo-row {
+  animation: row-out 400ms var(--ease) calc(var(--i, 0) * 40ms) both;
+}
+
+.wr-slide[data-leaving="true"][data-dir="-1"] .wr-in,
+.wr-slide[data-leaving="true"][data-dir="-1"] .wr-echo-row {
+  animation-name: wr-row-out-back;
+}
+
+.wr-slide[data-leaving="true"] .wr-dev {
+  animation: undevelop 300ms var(--ease) 50ms both;
+}
+
+.wr-slide[data-leaving="true"] .crop-marks {
+  animation: fade-out 200ms ease both;
+}
+
+@keyframes wr-row-in {
+  from { opacity: 0; transform: translateX(-48px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes wr-row-in-back {
+  from { opacity: 0; transform: translateX(48px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes wr-row-out-back {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateX(-110%); }
+}
+
+@keyframes wr-lights {
+  0% { opacity: 0; }
+  40% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+
+/* Reduced motion makes every animation instant (below), but a slide's time running out
+   is the story's clock, not decoration: keep it. */
+@media (prefers-reduced-motion: reduce) {
+  .wr-seg-fill[data-state="now"] {
+    animation-duration: 6000ms !important;
+  }
+}
+
+/* Short phones: a little less of everything so the slides still fit. */
+@media (max-height: 700px) {
+  .wr-title { font-size: 38px; }
+  .wr-xl { font-size: 46px; }
+  .wr-big { font-size: 120px; }
+  .wr-big-s { font-size: 104px; }
+  .wr-body { gap: 12px; padding-top: 20px; }
+}
+
 /* ── Scroll reveals (see Reveal.tsx) ───────────────────────────────────── */
 
 .reveal[data-reveal="rise"] {
