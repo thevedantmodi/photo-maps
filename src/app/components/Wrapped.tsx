@@ -41,7 +41,7 @@ function Photo({ photo, className, i = 0 }: { photo: WrappedPhoto; className?: s
   const year = useContext(YearContext);
   return (
     <Link
-      href={`/p/${photo.slug}${yearQuery(year)}`}
+      href={`/p/${photo.slug}${yearQuery(year, true)}`}
       scroll={false}
       className={`wr-dev wr-photo ${className ?? ''}`}
       style={row(i)}
