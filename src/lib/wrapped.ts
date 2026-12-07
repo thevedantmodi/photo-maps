@@ -89,7 +89,7 @@ export interface WrappedStory {
   year: number;
   slides: WrappedSlide[];
   /** The headline numbers, for the share card and link previews. */
-  totals: { photos: number; locations: number; countries: number };
+  totals: { photos: number; locations: number };
   card: WrappedPhoto[];
   cardLine: [string, string];
 }
@@ -105,7 +105,6 @@ interface YearConfig {
    * dates on the site stay as they are; they're left out of the biggest-day count.
    */
   extraSlugs: string[];
-  countries: number;
   /** A camera that first appears this year: the milestone counts the photos made with it. */
   newCamera: string;
   /** Captions that don't say when a photo was taken in the day. */
@@ -144,7 +143,6 @@ const WRAPPED: Record<number, YearConfig> = {
       'harbin-iceandsnowworld01',
       'harbin-iceandsnowworld04',
     ],
-    countries: 2,
     newCamera: 'Sony α7C II',
     lightOverrides: { 'nyc-rockefellertree': 'night' },
     firstTripEnds: '2026-01-11',
@@ -540,7 +538,7 @@ export function getWrapped(photos: Photo[], year: number, now = new Date()): Wra
   return {
     year,
     slides,
-    totals: { photos: total, locations, countries: config.countries },
+    totals: { photos: total, locations },
     card,
     cardLine: config.cardLine,
   };

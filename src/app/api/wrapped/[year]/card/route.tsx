@@ -18,7 +18,7 @@ const CACHE_CONTROL = 'public, s-maxage=3600, stale-while-revalidate=86400';
 const EDGE = 64;
 
 /**
- * The year's share card: a 1080×1920 story image of "My <year> in photographs", its three
+ * The year's share card: a 1080×1920 story image of "My <year> in photographs", its two
  * numbers, four photos and the link, in the theme on screen. Nothing that matters sits in
  * the top and bottom 300px that Instagram covers. Rendered live and cached at the edge for
  * an hour, since the numbers change as photos are added.
@@ -37,7 +37,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ year: st
   const stats: [number, string][] = [
     [story.totals.photos, 'photographs'],
     [story.totals.locations, 'locations'],
-    [story.totals.countries, 'countries'],
   ];
   const photoWidth = (CARD.width - 2 * EDGE - 96 - 16) / 2;
 
