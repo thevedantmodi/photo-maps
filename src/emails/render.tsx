@@ -2,6 +2,7 @@ import { render } from 'react-email';
 
 import ConfirmEmail from './ConfirmEmail';
 import DigestEmail from './DigestEmail';
+import WrappedEmail from './WrappedEmail';
 
 type Props<C> = C extends (props: infer P) => unknown ? P : never;
 
@@ -15,3 +16,6 @@ export const renderConfirmEmail = (props: Props<typeof ConfirmEmail>) =>
 
 export const renderDigestEmail = (props: Props<typeof DigestEmail>) =>
   toEmail(<DigestEmail {...props} />);
+
+export const renderWrappedEmail = (props: Props<typeof WrappedEmail>) =>
+  toEmail(<WrappedEmail {...props} />);
