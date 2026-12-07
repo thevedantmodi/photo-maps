@@ -153,6 +153,7 @@ const WRAPPED: Record<number, YearConfig> = {
     dayLine: 'from lunchtime to moonrise',
     crops: {
       // The crescent is a sliver in the sky; in a small square it vanishes unless zoomed.
+      // 'yosemite-elcapitanzoom': {x: 50, y: 0},
       'yosemite-waningcrescent': { x: 47, y: 50, zoom: 1.5 },
       'yuccavalley-dawn': { x: 50, y: 72, },
       'elcapitan-climb': { x: 50, y: 35}
@@ -261,8 +262,8 @@ const WRAPPED: Record<number, YearConfig> = {
       { kind: 'computed', what: 'day', label: 'Biggest day' },
       { kind: 'computed', what: 'outro', label: 'The end' },
     ] as YearConfig['slides'],
-    card: ['harbin-iceandsnowworld04', 'yuccavalley-dawn', 'leevining-night-01', 'catskills-bench-02'],
-    cardLine: ['Harbin to Highway 1 to', 'New York'],
+    card: ['sanfrancisco-goldengatebridgesunset-02', 'nyc-plazahotel-01',  'nyc-pepsicola', 'montauk-sunset',],
+    cardLine: ['Vedant\'s', '2026'],
   },
 };
 
