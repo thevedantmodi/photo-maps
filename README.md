@@ -14,12 +14,13 @@ An interactive map of geotagged travel photos. Photos are hung on a Mapbox map l
 - **Wrapped** — `/wrapped/<year>`: the year as a full-screen story about Vedant, in the third person: 15 slides told with the landing's motion (rows step in, photos develop, rules draw). Tap or swipe through it, hold to pause, or use the arrow keys; a photo opens its page over the story, and Close comes back to the same slide. The counts come from the published photos; the chapters, chosen photos and wording live in `src/lib/wrapped.ts`, and opening dates in `src/lib/wrappedDates.ts`. The site header links to it from the opening date until the end of January. Photos are cropped from the middle unless the year's `crops` aims them (a point and an optional zoom). `/api/wrapped/<year>/card` serves its 1080×1920 share card (photographs and locations).
 - **Light | Dark** — follows the system until chosen; switching dims the page like gallery lights while the map restyles.
 - **Follow** — `/feed.xml` RSS feed of recent photos, and an email signup under Subscribe in the menu (double opt-in through Resend) with a weekly digest that only goes out when there are new photos.
-- **Admin** at `/admin` (HTTP Basic Auth) with five tabs:
+- **Admin** at `/admin` (HTTP Basic Auth) with these tabs:
   - **Upload** — upload photos (including HEIC) with caption, location, and date.
   - **Manage** — edit, rotate, and delete photos.
   - **Places** — add, edit, and remove custom place labels without a redeploy.
   - **Home view** — frame where the map opens for a first visit.
   - **Landing photo** — keep the newest upload in front of the title or pin one, and pick the focal point its crop keeps in view.
+  - **Wrapped email** — preview the year's Wrapped email (`src/emails/WrappedEmail.tsx`, in the digest's design), send a test to one address, then send it to every subscriber as a Resend broadcast (the year has to be typed to confirm).
 
 ## Design
 

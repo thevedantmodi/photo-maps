@@ -125,8 +125,8 @@ export default function WrappedEmail({ baseUrl, year, photos, locations, hero, c
           <Hr style={s.hr} />
           <Text style={{ ...caption, margin: '0 0 4px' }}>Coming soon: wallpapers</Text>
           <Text style={{ ...s.text, margin: 0 }}>
-            A collection of this year&apos;s photos, sized for your phone and desktop. You&apos;re subscribed, so
-            you&apos;ll get it first.
+            A wallpaper collection made from this year&apos;s photos. Stay subscribed to hear when it&apos;s
+            out.
           </Text>
 
           <Hr style={s.hr} />

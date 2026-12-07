@@ -121,6 +121,19 @@ interface YearConfig {
   slides: (Omit<WrappedSlide, 'key'> | { kind: 'computed'; what: 'count' | 'light' | 'day' | 'outro'; label: string })[];
   card: string[];
   cardLine: [string, string];
+  /** The one-off email to subscribers (emails/WrappedEmail.tsx), sent from the admin. */
+  email: {
+    subject: string;
+    hero: EmailPick;
+    /** Two to a row: pair photos of the same shape so the rows line up. */
+    chapters: EmailPick[];
+  };
+}
+
+interface EmailPick {
+  slug: string;
+  title: string;
+  when: string;
 }
 
 const p = (slug: string) => ({ slug });
@@ -264,6 +277,16 @@ const WRAPPED: Record<number, YearConfig> = {
     ] as YearConfig['slides'],
     card: ['sanfrancisco-goldengatebridgesunset-02', 'nyc-plazahotel-01',  'nyc-pepsicola', 'montauk-sunset',],
     cardLine: ['Vedant\'s', '2026'],
+    email: {
+      subject: '2026 in photographs',
+      hero: { slug: 'yosemite-tunnelviewsunset-01', title: 'Spring break in California', when: 'March' },
+      chapters: [
+        { slug: 'harbin-vedant01', title: "New Year's in Harbin", when: 'January' },
+        { slug: 'tufts-graduation', title: 'Graduated from Tufts', when: 'May' },
+        { slug: 'leevining-night-01', title: 'A California summer', when: 'July' },
+        { slug: 'nyc-gantrypark-night-01', title: 'Moved to New York', when: 'July' },
+      ],
+    },
   },
 };
 
@@ -520,5 +543,39 @@ export function getWrapped(photos: Photo[], year: number, now = new Date()): Wra
     totals: { photos: total, locations },
     card,
     cardLine: config.cardLine,
+  };
+}
+
+export interface WrappedEmailPlan {
+  subject: string;
+  year: number;
+  photos: number;
+  locations: number;
+  hero: { title: string; when: string; imageUrl: string };
+  chapters: { title: string; when: string; imageUrl: string }[];
+}
+
+/**
+ * What the year's subscriber email says: its subject, the story's live counts, and the
+ * chosen photos (any that are unpublished are left out). Null when the story isn't open.
+ */
+export function getWrappedEmail(photos: Photo[], year: number, now = new Date()): WrappedEmailPlan | null {
+  const story = getWrapped(photos, year, now);
+  const config = WRAPPED[year];
+  if (!story || !config) return null;
+  const bySlug = new Map(photos.map((ph) => [ph.friendly_name, ph]));
+  const pick = ({ slug, title, when }: EmailPick) => {
+    const ph = bySlug.get(slug);
+    return ph ? { title, when, imageUrl: ph.large_url } : null;
+  };
+  const hero = pick(config.email.hero);
+  if (!hero) return null;
+  return {
+    subject: config.email.subject,
+    year,
+    photos: story.totals.photos,
+    locations: story.totals.locations,
+    hero,
+    chapters: config.email.chapters.map(pick).filter((c) => c !== null),
   };
 }
