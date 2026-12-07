@@ -99,24 +99,30 @@ export async function GET(req: Request, { params }: { params: Promise<{ year: st
               key={ph.slug}
               src={ph.src}
               width={photoWidth}
-              height={300}
+              height={280}
               style={{ objectFit: 'cover', borderRadius: 4 }}
             />
           ))}
         </div>
 
+        {/* The ad: the newsletter, and what it'll bring first. Kept above the bottom 300px
+            that Instagram covers. */}
         <div
           style={{
             display: 'flex',
-            justifyContent: 'space-between',
-            marginTop: 44,
+            flexDirection: 'column',
+            marginTop: 40,
             paddingTop: 16,
             borderTop: `2px solid ${colors.ink}`,
-            fontSize: 30,
           }}
         >
-          <div style={{ display: 'flex', color: colors.muted }}>{story.cardLine[0]}</div>
-          <div style={{ display: 'flex', fontWeight: 600 }}>{story.cardLine[1]}</div>
+          <div style={{ display: 'flex', fontSize: 36, lineHeight: 1.15, fontWeight: 600, letterSpacing: -0.5 }}>
+            A wallpaper collection is coming soon.
+          </div>
+          <div style={{ display: 'flex', marginTop: 8, fontSize: 28, color: colors.muted }}>
+            {'Subscribe to get it first at\u00a0'}
+            <span style={{ color: colors.ink, fontFamily: FONT.mono, fontSize: 26 }}>{`${base}/subscribe`}</span>
+          </div>
         </div>
       </div>
 
