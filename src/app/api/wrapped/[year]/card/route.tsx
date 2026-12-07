@@ -53,10 +53,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ year: st
         fontSize: 26,
       }}
     >
-      <div style={{ height: EDGE, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: `0 ${EDGE}px` }}>
-        <div style={{ display: 'flex' }}>Vedant Modi</div>
-        <div style={{ display: 'flex', fontWeight: 600, letterSpacing: 0.5 }}>Vedant&apos;s {year}</div>
-      </div>
+      <div style={{ height: EDGE, display: 'flex' }} />
 
       <div
         style={{
