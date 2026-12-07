@@ -197,7 +197,7 @@ const WRAPPED: Record<number, YearConfig> = {
         label: 'New camera',
         date: '14 June 2026',
         title: 'Huge new upgrade',
-        figure: { photo: p('santacruz-seagullfamily'), caption: 'My first photo with the Sony α7C II', note: '28 June' },
+        figure: { photo: p('santacruz-seagullfamily'), caption: 'A summer with my new upgrade', note: '28 June' },
         line: 'newCamera',
       } as Loose,
       {
