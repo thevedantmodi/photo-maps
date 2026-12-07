@@ -1241,6 +1241,17 @@ a:hover > .arrow {
 .wr-cols-3 > .wr-fig {
   min-height: 0;
 }
+
+/* A tall milestone photo: it takes the height the slide has spare, so it's portrait on a
+   phone and only as wide as it needs on a short screen. */
+.wr-body > .wr-fig-tall {
+  flex: 1 1 0;
+}
+
+.wr-fig > .wr-fill {
+  flex-basis: 0;
+  min-height: 160px;
+}
 .wr-thumb { width: 72px; height: 54px; }
 
 .wr-cols-2,

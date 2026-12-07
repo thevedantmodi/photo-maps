@@ -40,7 +40,17 @@ export type WrappedSlide =
       stops: { name: string; note: string }[];
       side: Captioned;
     }
-  | { kind: 'milestone'; key: string; label: string; date: string; title: string; figure: Captioned; line?: string }
+  | {
+      kind: 'milestone';
+      key: string;
+      label: string;
+      date: string;
+      title: string;
+      figure: Captioned;
+      line?: string;
+      /** The photo takes the slide's spare height, so on a phone it's shown tall (portrait). */
+      tall?: boolean;
+    }
   | { kind: 'grid'; key: string; label: string; eyebrow: string; title: string; line: string; photos: WrappedPhoto[] }
   | { kind: 'pair'; key: string; label: string; title: string; items: (Captioned & { when: string })[] }
   | {
@@ -180,6 +190,7 @@ const WRAPPED: Record<number, YearConfig> = {
         date: '17 May 2026',
         title: 'Graduated from Tufts',
         figure: { photo: p('tufts-graduation'), caption: 'Commencement', note: '17 May' },
+        tall: true,
       } as Loose,
       {
         kind: 'milestone',
@@ -471,7 +482,7 @@ export function getWrapped(photos: Photo[], year: number, now = new Date()): Wra
         const figure = captioned([s.figure as Captioned])[0];
         if (!figure) break;
         const line = s.line === 'newCamera' ? `${withNewCamera} of my ${total} photos this year came after it.` : undefined;
-        slides.push({ kind: 'milestone', key, label: s.label, date: s.date as string, title: s.title as string, figure, line });
+        slides.push({ kind: 'milestone', key, label: s.label, date: s.date as string, title: s.title as string, figure, line, tall: s.tall === true });
         break;
       }
       case 'grid':

@@ -182,8 +182,8 @@ function Body({ slide, year, onReplay, onShare }: { slide: WrappedSlide; year: n
           <h1 className="wr-title wr-xl wr-in" style={row(1)}>
             {slide.title}
           </h1>
-          <figure className="wr-fig">
-            <Photo photo={slide.figure.photo} className="wr-r32" i={1} />
+          <figure className={`wr-fig${slide.tall ? ' wr-fig-tall' : ''}`}>
+            <Photo photo={slide.figure.photo} className={slide.tall ? 'wr-fill' : 'wr-r32'} i={1} />
             <figcaption className="wr-cap-row wr-rule wr-in" style={row(3)}>
               <strong>{slide.figure.caption}</strong>
               {slide.figure.note && <span className="wr-muted">{slide.figure.note}</span>}
