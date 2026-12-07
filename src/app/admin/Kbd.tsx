@@ -47,19 +47,25 @@ export function Kbd({
   );
 }
 
-/** A muted line of helper text, used to advertise keyboard shortcuts. */
+/**
+ * A muted line of helper text. With `keyboard`, it only advertises shortcuts, so it's
+ * hidden on touch screens, where there's no keyboard to press them on.
+ */
 export function Hint({
   theme,
   children,
   style,
+  keyboard,
 }: {
   theme: Theme;
   children: React.ReactNode;
   style?: React.CSSProperties;
+  keyboard?: boolean;
 }) {
   const c = colors(theme);
   return (
     <p
+      className={keyboard ? "admin-kbd-hint" : undefined}
       style={{
         margin: 0,
         fontSize: 12,
