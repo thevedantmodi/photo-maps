@@ -33,6 +33,12 @@ function row(i: number): React.CSSProperties {
   return { '--i': i } as React.CSSProperties;
 }
 
+function cropStyle({ crop }: WrappedPhoto): React.CSSProperties | undefined {
+  if (!crop) return undefined;
+  const at = `${crop.x}% ${crop.y}%`;
+  return { objectPosition: at, transformOrigin: at, transform: crop.zoom ? `scale(${crop.zoom})` : undefined };
+}
+
 /**
  * A photo on a slide. Clicking it opens its page, drawn over the story
  * (wrapped/[year]/@modal) and grown out of this thumbnail, as from the map.
@@ -49,7 +55,7 @@ function Photo({ photo, className, i = 0 }: { photo: WrappedPhoto; className?: s
       onClick={(e) => rememberOpen(photo.slug, e.currentTarget)}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- served from R2, already sized */}
-      <img src={photo.src} alt={photo.alt} draggable={false} />
+      <img src={photo.src} alt={photo.alt} draggable={false} style={cropStyle(photo)} />
     </Link>
   );
 }

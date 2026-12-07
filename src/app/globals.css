@@ -1289,6 +1289,11 @@ a:hover > .arrow {
   object-position: 50% 85%;
 }
 
+/* Joshua Tree: a little more sky above the trees. */
+.wr-slide[data-kind="pair"] .wr-fig:first-of-type .wr-dev img {
+  object-position: 50% 77%;
+}
+
 /* The cover. */
 .wr-cover {
   justify-content: space-between;

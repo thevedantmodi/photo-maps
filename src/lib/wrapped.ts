@@ -18,6 +18,14 @@ export interface WrappedPhoto {
   slug: string;
   src: string;
   alt: string;
+  crop?: Crop;
+}
+
+/** Where to aim a photo's crop (percent across and down), and how far to zoom in on it. */
+export interface Crop {
+  x: number;
+  y: number;
+  zoom?: number;
 }
 
 interface Captioned {
@@ -112,6 +120,8 @@ interface YearConfig {
   dayHero: string;
   /** How the biggest day ran, after its count: "7 photos, from lunchtime to moonrise." */
   dayLine: string;
+  /** Photos whose detail is small or off-centre (a crescent moon), aimed and zoomed. */
+  crops: Record<string, Crop>;
   slides: (Omit<WrappedSlide, 'key'> | { kind: 'computed'; what: 'count' | 'light' | 'day' | 'outro'; label: string })[];
   card: string[];
   cardLine: [string, string];
@@ -153,6 +163,10 @@ const WRAPPED: Record<number, YearConfig> = {
     dayPlace: 'Yosemite',
     dayHero: 'yosemite-tunnelviewsunset-01',
     dayLine: 'from lunchtime to moonrise',
+    crops: {
+      // The crescent is a sliver in the sky; in a small square it vanishes unless zoomed.
+      'yosemite-waningcrescent': { x: 47, y: 28, zoom: 3 },
+    },
     slides: [
       { kind: 'cover', label: 'Cover' } as Loose,
       { kind: 'computed', what: 'count', label: 'The count' },
@@ -330,7 +344,7 @@ export function getWrapped(photos: Photo[], year: number, now = new Date()): Wra
 
   const ref = (r: Ref): WrappedPhoto | null => {
     const ph = bySlug.get(r.slug);
-    return ph ? { slug: ph.friendly_name, src: ph.large_url, alt: photoAlt(ph) } : null;
+    return ph ? { slug: ph.friendly_name, src: ph.large_url, alt: photoAlt(ph), crop: config.crops[ph.friendly_name] } : null;
   };
   // A photo taken down or renamed drops out of its slide rather than breaking the story.
   const refs = (list: Ref[]) => list.map(ref).filter((x): x is WrappedPhoto => x !== null);
@@ -427,7 +441,7 @@ export function getWrapped(photos: Photo[], year: number, now = new Date()): Wra
           const shots = (chosen.length > 0 ? chosen : others)
             .slice(0, 3)
             .map((ph) => ({
-              photo: { slug: ph.friendly_name, src: ph.large_url, alt: photoAlt(ph) },
+              photo: { slug: ph.friendly_name, src: ph.large_url, alt: photoAlt(ph), crop: config.crops[ph.friendly_name] },
               caption: config.dayLabels[ph.friendly_name] ?? ph.caption ?? '',
             }));
           if (hero) {
