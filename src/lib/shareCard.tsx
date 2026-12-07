@@ -103,7 +103,7 @@ function loadFonts() {
   ]);
 }
 
-function fonts() {
+export function fonts() {
   if (!fontsPromise) fontsPromise = loadFonts();
   return fontsPromise;
 }
@@ -132,7 +132,7 @@ function displayUrl(base: string, slug: string): string {
 }
 
 /** The site's camera mark, the simple (header) version, drawn for satori. */
-function CameraMark({ color }: { color: string }) {
+export function CameraMark({ color }: { color: string }) {
   const width = 44;
   const sw = 2.2;
   const globe = globeRadius(false);

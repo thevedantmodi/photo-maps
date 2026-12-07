@@ -1,9 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import SubscribePanel from './SubscribePanel';
+import { wrappedInSeason } from '@/lib/wrappedDates';
 import ThemeSwitch from './ThemeSwitch';
 import Mark from './Mark';
 
@@ -11,6 +12,8 @@ export type Section = 'landing' | 'map' | 'directory' | 'photo' | 'admin' | 'sub
 
 /** Anything on the page can open the subscribe form under the menu with this event. */
 export const OPEN_SUBSCRIBE_EVENT = 'pm:open-subscribe';
+
+const noSubscribe = () => () => {};
 
 export function openSubscribe() {
   window.dispatchEvent(new Event(OPEN_SUBSCRIBE_EVENT));
@@ -31,6 +34,8 @@ interface SiteHeaderProps {
 export default function SiteHeader({ current, tools, menuExtra }: SiteHeaderProps) {
   const [subOpen, setSubOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  // Read on the client (none on the server): the two clocks can sit either side of midnight.
+  const wrappedYear = useSyncExternalStore(noSubscribe, wrappedInSeason, () => null);
   const rootRef = useRef<HTMLElement>(null);
 
   const closeSub = useCallback(() => setSubOpen(false), []);
@@ -76,6 +81,11 @@ export default function SiteHeader({ current, tools, menuExtra }: SiteHeaderProp
       >
         Directory
       </Link>
+      {wrappedYear !== null && (
+        <Link href={`/wrapped/${wrappedYear}`} className="ul">
+          Wrapped {wrappedYear}
+        </Link>
+      )}
       <button
         type="button"
         className="text-btn ul"
