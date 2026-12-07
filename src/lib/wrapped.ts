@@ -67,7 +67,6 @@ export type WrappedSlide =
       label: string;
       eyebrow: string;
       title: string;
-      line: string;
       hero: WrappedPhoto;
       small: WrappedPhoto[];
     }
@@ -111,8 +110,6 @@ interface YearConfig {
   lightOverrides: Record<string, Light>;
   /** The first trip: photos up to and including this day. */
   firstTripEnds: string;
-  /** New York City, for counting the city's photos after the move (not the trips out). */
-  city: { from: string; south: number; north: number; west: number; east: number };
   /** The biggest day's photos shown under the hero (three, in this order), with short names. */
   dayLabels: Record<string, string>;
   dayPlace: string;
@@ -146,16 +143,9 @@ const WRAPPED: Record<number, YearConfig> = {
     newCamera: 'Sony α7C II',
     lightOverrides: { 'nyc-rockefellertree': 'night' },
     firstTripEnds: '2026-01-11',
-    city: {
-      from: '2026-07-01',
-      south: 40.49,
-      north: 40.88,
-      west: -74.26,
-      east: -73.7,
-    },
     dayLabels: {
       'yosemite-valleyview': 'Lunch in the valley',
-      'elcapitan-climb': '"Climbing" El Capitan',
+      'elcapitan-climb': '"Climbing" El Cap',
       'yosemite-waningcrescent': 'Moonrise',
     },
     dayPlace: 'Yosemite',
@@ -393,19 +383,6 @@ export function getWrapped(photos: Photo[], year: number, now = new Date()): Wra
   }
   const [bigDay, bigPhotos] = [...perDay.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))[0];
 
-  // The city after the move: photos inside New York City, not the trips out of it.
-  const { city } = config;
-  const cityPhotos = inYear.filter(
-    (ph) =>
-      dayOf(ph) >= city.from &&
-      ph.lat != null &&
-      ph.lon != null &&
-      ph.lat >= city.south &&
-      ph.lat <= city.north &&
-      ph.lon >= city.west &&
-      ph.lon <= city.east,
-  );
-
   const firstTrip = inYear.filter((ph) => extras.has(ph.friendly_name) || dayOf(ph) <= config.firstTripEnds).length;
   const card = refs(config.card.map((slug) => ({ slug })));
 
@@ -522,7 +499,6 @@ export function getWrapped(photos: Photo[], year: number, now = new Date()): Wra
           label: s.label,
           eyebrow: s.eyebrow as string,
           title: s.title as string,
-          line: ``,
           hero,
           small: refs(s.small as Ref[]),
         });

@@ -1284,16 +1284,6 @@ a:hover > .arrow {
   font-size: 12px;
 }
 
-/* Same sky: night skies over a low horizon, so the landscape crop keeps the ground in. */
-.wr-slide[data-kind="pair"] .wr-dev img {
-  object-position: 50% 85%;
-}
-
-/* Joshua Tree: a little more sky above the trees. */
-.wr-slide[data-kind="pair"] .wr-fig:first-of-type .wr-dev img {
-  object-position: 50% 77%;
-}
-
 /* The cover. */
 .wr-cover {
   justify-content: space-between;

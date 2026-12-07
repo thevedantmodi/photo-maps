@@ -255,9 +255,6 @@ function Body({ slide, year, onReplay, onShare }: { slide: WrappedSlide; year: n
             <h1 className="wr-title wr-in" style={row(1)}>
               {slide.title}
             </h1>
-            <p className="wr-sub wr-in" style={row(2)}>
-              {slide.line}
-            </p>
           </div>
           <Photo photo={slide.hero} className="wr-r169" i={1} />
           <div className="wr-cols-3">
@@ -543,32 +540,46 @@ export default function Wrapped({ story }: { story: WrappedStory }) {
     setPaused(false);
   };
 
-  const share = async () => {
+  // The share card is fetched as the last slide comes in, so Share can open the share sheet
+  // straight from the tap: Safari refuses one opened after waiting on a download.
+  const card = useRef<File | null>(null);
+  const onOutro = slide.kind === 'outro';
+  useEffect(() => {
+    if (!onOutro || card.current) return;
     const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+    let cancelled = false;
+    fetch(`/api/wrapped/${year}/card?theme=${theme}`)
+      .then((res) => (res.ok ? res.blob() : null))
+      .then((blob) => {
+        if (blob && !cancelled) card.current = new File([blob], `vedant-${year}.png`, { type: 'image/png' });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [onOutro, year]);
+
+  const share = () => {
     const url = `${window.location.origin}/wrapped/${year}`;
     const title = `Vedant's ${year} in photographs`;
-    try {
-      const res = await fetch(`/api/wrapped/${year}/card?theme=${theme}`);
-      const blob = await res.blob();
-      const file = new File([blob], `my-${year}.png`, { type: 'image/png' });
-      if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title, url });
-        return;
-      }
-      if (navigator.share) {
-        await navigator.share({ title, url });
-        return;
-      }
-      await navigator.clipboard.writeText(url);
-      setNote('Link copied');
-    } catch (e) {
-      if ((e as Error).name === 'AbortError') return;
+    const copy = async () => {
       try {
         await navigator.clipboard.writeText(url);
         setNote('Link copied');
       } catch {
         setNote(url);
       }
+    };
+    const failed = (e: unknown) => {
+      if ((e as Error)?.name !== 'AbortError') void copy();
+    };
+    const file = card.current;
+    if (file && navigator.canShare?.({ files: [file] })) {
+      navigator.share({ files: [file], title, url }).catch(failed);
+    } else if (navigator.share) {
+      navigator.share({ title, url }).catch(failed);
+    } else {
+      void copy();
     }
   };
 
