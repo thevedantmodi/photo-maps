@@ -1393,18 +1393,33 @@ a:hover > .arrow {
 }
 
 /* The light. */
+/* The rows share the slide's spare height, so the photos grow into it instead of leaving a
+   gap: about half the width, as tall as a row allows (never shorter than a thumbnail). */
 .wr-light {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: 640px;
   margin: 0;
   padding: 0;
   list-style: none;
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
 }
 
 .wr-light li {
+  min-height: 0;
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 48%) minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 14px;
   padding: 8px 0;
+}
+
+.wr-light .wr-thumb {
+  align-self: stretch;
+  width: 100%;
+  height: auto;
+  min-height: 54px;
 }
 
 .wr-count {
@@ -1531,7 +1546,7 @@ a:hover > .arrow {
 
 .wr-foot {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   margin: 0 16px max(24px, env(safe-area-inset-bottom));
 }
 
@@ -1547,10 +1562,6 @@ a:hover > .arrow {
 .wr-foot > div:last-child {
   border-right: 1px solid var(--ink);
   text-align: right;
-}
-
-.wr-foot .wr-muted {
-  margin-right: 16px;
 }
 
 /* Coming in: rows from the left, photos developing, 60 ms and 90 ms apart. */

@@ -4,7 +4,7 @@ import { WRAPPED_OPENS } from '@/lib/wrappedDates';
 import type { Photo } from '@/app/types';
 
 /**
- * Wrapped: a year of photographs told as a story at /wrapped/<year>, in the first person.
+ * Wrapped: a year of photographs told as a story at /wrapped/<year>, about Vedant in the third person.
  *
  * The numbers come from the photos; the narrative (which photo goes where, the milestones,
  * the words) is set by hand per year in WRAPPED below, because the data can't know that a
@@ -155,7 +155,7 @@ const WRAPPED: Record<number, YearConfig> = {
     },
     dayLabels: {
       'yosemite-valleyview': 'Lunch in the valley',
-      'elcapitan-climb': 'Climbers on El Cap',
+      'elcapitan-climb': '"Climbing" El Capitan',
       'yosemite-waningcrescent': 'Moonrise',
     },
     dayPlace: 'Yosemite',
@@ -163,16 +163,18 @@ const WRAPPED: Record<number, YearConfig> = {
     dayLine: 'from lunchtime to moonrise',
     crops: {
       // The crescent is a sliver in the sky; in a small square it vanishes unless zoomed.
-      'yosemite-waningcrescent': { x: 47, y: 28, zoom: 3 },
+      'yosemite-waningcrescent': { x: 47, y: 50, zoom: 1.5 },
+      'yuccavalley-dawn': { x: 50, y: 72, },
+      'elcapitan-climb': { x: 50, y: 35}
     },
     slides: [
       { kind: 'cover', label: 'Cover' } as Loose,
-      { kind: 'computed', what: 'count', label: 'The count' },
+      { kind: 'computed', what: 'count', label: 'In total' },
       {
         kind: 'trip',
         label: 'It started far',
         eyebrow: '1–11 January',
-        title: 'New Years in Harbin.',
+        title: 'New Year\'s in Harbin.',
         hero: p('harbin-iceandsnowworld04'),
         strip: [
           { photo: p('chengdu-panda01'), caption: 'Chengdu' },
@@ -184,7 +186,7 @@ const WRAPPED: Record<number, YearConfig> = {
         kind: 'route',
         label: 'Spring break',
         eyebrow: 'Spring break, March',
-        title: 'California',
+        title: 'California.',
         hero: p('yosemite-valleyview'),
         stops: [
           { name: 'Big Sur', note: '15 Mar' },
@@ -200,7 +202,7 @@ const WRAPPED: Record<number, YearConfig> = {
         kind: 'milestone',
         label: 'Graduated',
         date: '17 May 2026',
-        title: 'Graduated from Tufts',
+        title: 'Graduated from Tufts.',
         figure: { photo: p('tufts-graduation'), caption: 'Commencement', note: '17 May' },
         tall: true,
       } as Loose,
@@ -208,22 +210,22 @@ const WRAPPED: Record<number, YearConfig> = {
         kind: 'milestone',
         label: 'New camera',
         date: '14 June 2026',
-        title: 'Huge new upgrade',
-        figure: { photo: p('santacruz-seagullfamily'), caption: 'A summer with my new upgrade', note: '28 June' },
+        title: 'A huge new upgrade.',
+        figure: { photo: p('santacruz-seagullfamily'), caption: 'A summer with the new upgrade', note: '28 June' },
         line: 'newCamera',
       } as Loose,
       {
         kind: 'grid',
         label: 'California summer',
         eyebrow: 'May – July',
-        title: 'California summer.',
-        line: 'From the lake to the coast to the stars, before the move east.',
+        title: 'A California summer.',
+        line: 'The Bay Area, Yosemite, Tahoe, Mendocino, Big Sur, Los Angeles, Orange County, and more!',
         photos: [p('pacifica-sunset01'), p('sonomacoast-cliffs'), p('pointarena-lighthouse01'), p('laketahoe-paddleboarding')],
       } as Loose,
       {
         kind: 'pair',
-        label: 'Same sky, new camera',
-        title: 'Same sky, new camera.',
+        label: 'The Milky Way, but better',
+        title: 'The Milky Way, but better.',
         items: [
           { photo: p('yuccavalley-dawn'), when: 'March', caption: 'Joshua Tree', note: 'iPhone 16 Pro' },
           { photo: p('leevining-night-01'), when: 'July', caption: 'Mono Lake', note: 'Sony α7C II · 10 s at f/1.8' },
@@ -233,7 +235,7 @@ const WRAPPED: Record<number, YearConfig> = {
         kind: 'milestone',
         label: 'Moved to New York',
         date: 'July 2026',
-        title: 'I moved to New York.',
+        title: 'Moved to New York.',
         figure: { photo: p('nyc-gantrypark-night-01'), caption: 'Gantry Plaza at night', note: '31 July' },
       } as Loose,
       {
@@ -246,7 +248,7 @@ const WRAPPED: Record<number, YearConfig> = {
       } as Loose,
       {
         kind: 'stack',
-        label: 'Road trip!!',
+        label: 'Road trips!!',
         eyebrow: 'October – November',
         title: 'Road trips!!',
         items: [
@@ -257,15 +259,15 @@ const WRAPPED: Record<number, YearConfig> = {
       {
         kind: 'seasons',
         label: 'Four seasons',
-        title: 'Winter in Harbin, spring on the coast, summer under the Milky Way, fall in the Catskills.',
+        title: 'Winter in China, spring on the Pacific coast, summer under the Milky Way, fall in the Catskills.',
         items: [
-          { photo: p('harbin-vedant01'), caption: 'Winter', note: 'Harbin' },
+          { photo: p('harbin-icehallway'), caption: 'Winter', note: 'Harbin' },
           { photo: p('morrobay-morning'), caption: 'Spring', note: 'Morro Bay' },
           { photo: p('leevining-night-01'), caption: 'Summer', note: 'Mono Lake' },
           { photo: p('catskills-bench-01'), caption: 'Fall', note: 'The Catskills' },
         ],
       } as Loose,
-      { kind: 'computed', what: 'light', label: 'The light' },
+      { kind: 'computed', what: 'light', label: 'The importance of dusk' },
       { kind: 'computed', what: 'day', label: 'Biggest day' },
       { kind: 'computed', what: 'outro', label: 'The end' },
     ] as YearConfig['slides'],
@@ -418,7 +420,7 @@ export function getWrapped(photos: Photo[], year: number, now = new Date()): Wra
       case 'computed': {
         const what = (s as unknown as { what: string }).what;
         if (what === 'count') {
-          slides.push({ kind: 'count', key, label: s.label, heading: 'This year I took', photos: total, locations });
+          slides.push({ kind: 'count', key, label: s.label, heading: 'This year Vedant took', photos: total, locations });
         } else if (what === 'light') {
           slides.push({
             kind: 'light',
@@ -468,7 +470,7 @@ export function getWrapped(photos: Photo[], year: number, now = new Date()): Wra
           label: s.label,
           eyebrow: s.eyebrow as string,
           title: s.title as string,
-          line: `Then Chengdu and Hong Kong. ${firstTrip} photographs in 11 days.`,
+          line: `Then Chengdu and Hong Kong. ${firstTrip} photos in 11 days.`,
           hero,
           strip: captioned(s.strip as Captioned[]),
         });
@@ -493,7 +495,7 @@ export function getWrapped(photos: Photo[], year: number, now = new Date()): Wra
       case 'milestone': {
         const figure = captioned([s.figure as Captioned])[0];
         if (!figure) break;
-        const line = s.line === 'newCamera' ? `${withNewCamera} of my ${total} photos this year came after it.` : undefined;
+        const line = s.line === 'newCamera' ? `${withNewCamera} of ${total} photos this year came after it.` : undefined;
         slides.push({ kind: 'milestone', key, label: s.label, date: s.date as string, title: s.title as string, figure, line, tall: s.tall === true });
         break;
       }
@@ -520,7 +522,7 @@ export function getWrapped(photos: Photo[], year: number, now = new Date()): Wra
           label: s.label,
           eyebrow: s.eyebrow as string,
           title: s.title as string,
-          line: `${cityPhotos.length} photos since I moved.`,
+          line: ``,
           hero,
           small: refs(s.small as Ref[]),
         });

@@ -17,7 +17,7 @@ function parse(year: string): number | null {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const year = parse((await params).year);
   if (year === null) return { title: 'Not found', robots: { index: false } };
-  const title = `My ${year} in photographs`;
+  const title = `Vedant's ${year} in photographs`;
   const description = `A year of photographs by ${AUTHOR}, as a story.`;
   const path = `/wrapped/${year}`;
   // Link previews can't know the viewer's theme; the dark card reads best in most apps.

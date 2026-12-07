@@ -81,7 +81,7 @@ function Body({ slide, year, onReplay, onShare }: { slide: WrappedSlide; year: n
           <CropMarks />
           <div className="wr-stack">
             <span className="wr-label wr-in" style={row(0)}>
-              My year in photographs
+              Vedant&apos;s year in photographs
             </span>
             <h1 className="wr-echo" aria-label={String(year)}>
               {[0, 1, 2, 3].map((i) => (
@@ -317,7 +317,7 @@ function Body({ slide, year, onReplay, onShare }: { slide: WrappedSlide; year: n
           <div className="wr-stack wr-tight">
             <div className="wr-figure-row wr-start wr-in" style={row(0)}>
               <span className="wr-big wr-big-s">{slide.count}</span>
-              <span className="wr-label">of my {slide.total} photos</span>
+              <span className="wr-label">of {slide.total} photos</span>
             </div>
             <h1 className="wr-heading wr-in" style={row(1)}>
               were taken at dusk.
@@ -346,7 +346,7 @@ function Body({ slide, year, onReplay, onShare }: { slide: WrappedSlide; year: n
         <div className="wr-body wr-stack">
           <div className="wr-stack wr-tight">
             <span className="wr-label wr-in" style={row(0)}>
-              My biggest day
+              Vedant&apos;s biggest day
             </span>
             <h1 className="wr-title wr-in" style={row(1)}>
               {slide.date}, {slide.place}.
@@ -374,12 +374,12 @@ function Body({ slide, year, onReplay, onShare }: { slide: WrappedSlide; year: n
         <div className="wr-body wr-spread">
           <div className="wr-outro-top">
             <h1 className="wr-title wr-outro-title wr-in" style={row(0)}>
-              That was my {year}.
+              That was Vedant&apos;s {year}.
             </h1>
             <div className="wr-mini wr-in" style={row(1)} role="img" aria-label={`Preview of the ${year} share card`}>
               <div>
                 <span className="wr-mini-year">{year}</span>
-                <span className="wr-mini-label">My year in photographs</span>
+                <span className="wr-mini-label">Vedant&apos;s year in photographs</span>
               </div>
               <div className="wr-mini-grid">
                 {slide.card.map((ph) => (
@@ -388,14 +388,14 @@ function Body({ slide, year, onReplay, onShare }: { slide: WrappedSlide; year: n
                 ))}
               </div>
               <div className="wr-mini-foot">
-                <span>{slide.photos} photos</span>
+                <span>{slide.photos} photographs</span>
                 <span>{slide.locations} locations</span>
               </div>
             </div>
           </div>
           <div className="wr-stack wr-tight wr-in" style={row(2)}>
             <button type="button" className="wr-share" onClick={onShare}>
-              <span>Share my {year}</span>
+              <span>Share Vedant&apos;s {year}</span>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
                 <path d="M16 6l-4-4-4 4" />
@@ -546,7 +546,7 @@ export default function Wrapped({ story }: { story: WrappedStory }) {
   const share = async () => {
     const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
     const url = `${window.location.origin}/wrapped/${year}`;
-    const title = `My ${year} in photographs`;
+    const title = `Vedant's ${year} in photographs`;
     try {
       const res = await fetch(`/api/wrapped/${year}/card?theme=${theme}`);
       const blob = await res.blob();
@@ -601,7 +601,7 @@ export default function Wrapped({ story }: { story: WrappedStory }) {
           <div className="wr-bar">
             <span className="wr-brand">
               <Mark />
-              <span className="wr-label">My {year}</span>
+              <span className="wr-label">Vedant&apos;s {year}</span>
             </span>
             <span className="wr-controls">
               <button type="button" onClick={() => setPaused((p) => !p)} aria-pressed={paused}>
@@ -651,10 +651,6 @@ export default function Wrapped({ story }: { story: WrappedStory }) {
         </motion.div>
 
         <div className="wr-foot">
-          <div>
-            <span className="wr-muted">Slide</span>
-            {String(index + 1).padStart(2, '0')} / {count}
-          </div>
           <div>{note ?? slide.label}</div>
         </div>
       </div>
