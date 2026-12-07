@@ -69,8 +69,9 @@ export async function POST(req: NextRequest) {
   }
 
   if (body.to === 'everyone') {
+    // Only from the live site: anywhere else the links would point at that deployment.
     if (process.env.VERCEL_ENV !== 'production') {
-          return NextResponse.json({ error: 'Send to everyone from vedant.photos/admin, not a preview' }, { status: 403 });
+      return NextResponse.json({ error: 'Send to everyone from vedant.photos/admin, not a preview' }, { status: 403 });
     }
     const email = await build(req);
     if (!email) return NextResponse.json({ error: 'No Wrapped story is open' }, { status: 404 });

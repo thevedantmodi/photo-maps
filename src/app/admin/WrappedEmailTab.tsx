@@ -128,18 +128,21 @@ export default function WrappedEmailTab({ theme }: { theme: Theme }) {
         </button>
       </div>
 
-      <button type="button" onClick={sendEveryone} disabled={busy || !preview || !testSent} style={button(busy || !preview || !testSent, true)}>
+      <button
+        type="button"
+        onClick={sendEveryone}
+        disabled={busy || !preview || !testSent || !preview.live}
+        style={button(busy || !preview || !testSent || !preview.live, true)}
+      >
         Send to everyone
       </button>
-      {!testSent && preview && (
-        {preview && !preview.live && (
-          <p style={{ margin: 0, fontSize: 12, color: c.muted }}>
-            This is a preview deployment: test here, then send to everyone from vedant.photos/admin.
-          </p>
-        )}
-        {preview?.live && !testSent && (
-          <p style={{ margin: 0, fontSize: 12, color: c.muted }}>Send a test first to unlock this.</p>
-        )}
+      {preview && !preview.live && (
+        <p style={{ margin: 0, fontSize: 12, color: c.muted }}>
+          This is a preview deployment: test here, then send to everyone from vedant.photos/admin.
+        </p>
+      )}
+      {preview?.live && !testSent && (
+        <p style={{ margin: 0, fontSize: 12, color: c.muted }}>Send a test first to unlock this.</p>
       )}
 
       {status && (
