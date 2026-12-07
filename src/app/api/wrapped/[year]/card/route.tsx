@@ -114,10 +114,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ year: st
           }}
         >
           <div style={{ display: 'flex', fontSize: 36, lineHeight: 1.15, fontWeight: 600, letterSpacing: -0.5 }}>
-            A wallpaper collection is coming soon.
+            Thanks for a great year of {base}!
           </div>
           <div style={{ display: 'flex', marginTop: 8, fontSize: 28, color: colors.muted }}>
-            {'Subscribe to get it first at\u00a0'}
+            {'Subscribe to stay up to date at\u00a0'}
             <span style={{ color: colors.ink, fontFamily: FONT.mono, fontSize: 26 }}>{`${base}/subscribe`}</span>
           </div>
         </div>
