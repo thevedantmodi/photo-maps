@@ -281,7 +281,7 @@ const WRAPPED: Record<number, YearConfig> = {
       subject: '2026 in photographs',
       hero: { slug: 'yosemite-tunnelviewsunset-01', title: 'Spring break in California', when: 'March' },
       chapters: [
-        { slug: 'harbin-vedant01', title: "New Year's in Harbin", when: 'January' },
+        { slug: 'chengdu-watertowers', title: "New Year's in China", when: 'January' },
         { slug: 'tufts-graduation', title: 'Graduated from Tufts', when: 'May' },
         { slug: 'leevining-night-01', title: 'A California summer', when: 'July' },
         { slug: 'nyc-gantrypark-night-01', title: 'Moved to New York', when: 'July' },

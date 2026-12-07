@@ -35,7 +35,7 @@ export async function GET(req: NextRequest) {
   const email = await build(req);
   if (!email) return NextResponse.json({ error: 'No Wrapped story is open' }, { status: 404 });
   const { plan, html } = email;
-  return NextResponse.json({ year: plan.year, subject: plan.subject, photos: plan.photos, locations: plan.locations, html });
+  return NextResponse.json({ year: plan.year, subject: plan.subject, photos: plan.photos, locations: plan.locations, html, live: process.env.VERCEL_ENV === 'production' });
 }
 
 /**
@@ -69,6 +69,9 @@ export async function POST(req: NextRequest) {
   }
 
   if (body.to === 'everyone') {
+    if (process.env.VERCEL_ENV !== 'production') {
+          return NextResponse.json({ error: 'Send to everyone from vedant.photos/admin, not a preview' }, { status: 403 });
+    }
     const email = await build(req);
     if (!email) return NextResponse.json({ error: 'No Wrapped story is open' }, { status: 404 });
     if (String(body.confirm ?? '').trim() !== String(email.plan.year)) {

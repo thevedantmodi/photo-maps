@@ -12,6 +12,7 @@ interface Preview {
   photos: number;
   locations: number;
   html: string;
+  live: boolean;
 }
 
 /**
@@ -131,7 +132,14 @@ export default function WrappedEmailTab({ theme }: { theme: Theme }) {
         Send to everyone
       </button>
       {!testSent && preview && (
-        <p style={{ margin: 0, fontSize: 12, color: c.muted }}>Send a test first to unlock this.</p>
+        {preview && !preview.live && (
+          <p style={{ margin: 0, fontSize: 12, color: c.muted }}>
+            This is a preview deployment: test here, then send to everyone from vedant.photos/admin.
+          </p>
+        )}
+        {preview?.live && !testSent && (
+          <p style={{ margin: 0, fontSize: 12, color: c.muted }}>Send a test first to unlock this.</p>
+        )}
       )}
 
       {status && (

@@ -158,7 +158,7 @@ WrappedEmail.PreviewProps = {
   locations: 17,
   hero: { title: 'Spring break in California', when: 'March', imageUrl: `${R2}/yosemite-tunnelviewsunset-01_mxcad5jk_large.jpg` },
   chapters: [
-    { title: "New Year's in Harbin", when: 'January', imageUrl: `${R2}/chengdu-watertowers` },
+    { title: "New Year's in China", when: 'January', imageUrl: `${R2}/chengdu-watertowers` },
     { title: 'Graduated from Tufts', when: 'May', imageUrl: `${R2}/tufts-graduation_mxcavg4y_large.jpg` },
     { title: 'A California summer', when: 'July', imageUrl: `${R2}/leevining-night-01_large.jpg` },
     { title: 'Moved to New York', when: 'July', imageUrl: `${R2}/nyc-gantrypark-night-01_large.jpg` },
