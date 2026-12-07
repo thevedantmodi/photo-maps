@@ -435,7 +435,7 @@ function PlaceModal({ place, theme, unit, onUnitChange, onClose, onSaved }: Plac
           </button>
         </div>
 
-        <Hint theme={theme} style={{ marginTop: 10, justifyContent: "center" }}>
+        <Hint theme={theme} keyboard style={{ marginTop: 10, justifyContent: "center" }}>
           <Kbd theme={theme}>{mod}</Kbd>
           <Kbd theme={theme}>↵</Kbd>
           <span>save</span>

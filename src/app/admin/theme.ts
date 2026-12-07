@@ -39,3 +39,25 @@ export type AdminColors = ReturnType<typeof colors>;
 
 /** Pin colour: readable on both the light and dark Mapbox styles. */
 export const PIN_COLOR = "#e5484d";
+
+/** The text field and its label, as every admin form draws them. */
+export function fieldStyles(c: AdminColors) {
+  const input: React.CSSProperties = {
+    width: "100%",
+    padding: "8px 12px",
+    border: `1px solid ${c.inputBorder}`,
+    borderRadius: 0,
+    fontSize: 14,
+    boxSizing: "border-box",
+    background: c.input,
+    color: c.text,
+  };
+  const label: React.CSSProperties = {
+    display: "block",
+    fontSize: 13,
+    fontWeight: 500,
+    marginBottom: 4,
+    color: c.text,
+  };
+  return { input, label };
+}

@@ -213,7 +213,7 @@ export default function LocationSection({
           “lat, lon” into either box to fill both.
         </span>
       </Hint>
-      <Hint theme={theme} style={{ marginTop: 2 }}>
+      <Hint theme={theme} keyboard style={{ marginTop: 2 }}>
         <span>With the map focused:</span>
         <Kbd theme={theme}>↑</Kbd>
         <Kbd theme={theme}>↓</Kbd>
