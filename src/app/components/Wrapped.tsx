@@ -221,22 +221,21 @@ function Body({ slide, year, onReplay, onShare }: { slide: WrappedSlide; year: n
 
     case 'pair':
       return (
-        <div className="wr-body wr-spread">
+        <div className="wr-body wr-stack">
           <h1 className="wr-title wr-in" style={row(0)}>
             {slide.title}
           </h1>
-          <div className="wr-cols-2 wr-wide-gap">
-            {slide.items.map((it, i) => (
-              <figure key={it.photo.slug} className="wr-fig">
-                <Photo photo={it.photo} className="wr-r35" i={i + 1} />
-                <figcaption className="wr-cap-block wr-rule wr-in" style={row(i + 2)}>
-                  <span className="wr-label">{it.when}</span>
-                  <strong>{it.caption}</strong>
-                  {it.note && <span className="wr-muted">{it.note}</span>}
-                </figcaption>
-              </figure>
-            ))}
-          </div>
+          {slide.items.map((it, i) => (
+            <figure key={it.photo.slug} className="wr-fig">
+              <Photo photo={it.photo} className="wr-r53" i={i + 1} />
+              <figcaption className="wr-cap-row wr-small wr-rule wr-in" style={row(i + 2)}>
+                <span>
+                  <span className="wr-label">{it.when}</span> <strong>{it.caption}</strong>
+                </span>
+                {it.note && <span className="wr-muted">{it.note}</span>}
+              </figcaption>
+            </figure>
+          ))}
         </div>
       );
 

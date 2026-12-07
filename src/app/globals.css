@@ -1207,7 +1207,6 @@ a:hover > .arrow {
 .wr-hero-short { height: min(240px, 28dvh); }
 .wr-r11 { aspect-ratio: 1; }
 .wr-r45 { aspect-ratio: 4 / 5; }
-.wr-r35 { aspect-ratio: 3 / 5; }
 .wr-r32 { aspect-ratio: 3 / 2; }
 .wr-r53 { aspect-ratio: 5 / 3; }
 .wr-r169 { aspect-ratio: 16 / 9; }
@@ -1265,7 +1264,6 @@ a:hover > .arrow {
 
 .wr-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .wr-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.wr-wide-gap { column-gap: 12px; }
 .wr-season-grid { gap: 14px 10px; }
 .wr-shots { row-gap: 10px; }
 
@@ -1282,14 +1280,13 @@ a:hover > .arrow {
   gap: 12px;
 }
 
-.wr-cap-block {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
 .wr-small {
   font-size: 12px;
+}
+
+/* Same sky: night skies over a low horizon, so the landscape crop keeps the ground in. */
+.wr-slide[data-kind="pair"] .wr-dev img {
+  object-position: 50% 85%;
 }
 
 /* The cover. */
