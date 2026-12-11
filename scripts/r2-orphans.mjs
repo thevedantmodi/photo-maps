@@ -206,5 +206,5 @@ if (!CONFIRMED) {
 await moveAll(toTrash, (k) => TRASH + k, 'Moved');
 console.log(`
 To undo:      node --env-file=.env.local scripts/r2-orphans.mjs --restore [part of a name] --yes
-Auto-delete:  add an R2 lifecycle rule (bucket > Settings > Object lifecycle rules)
-              for prefix "${TRASH}" that deletes objects after 30 days.`);
+Auto-delete:  node --env-file=.env.local scripts/r2-trash-rule.mjs --yes
+              (or add the rule in the dashboard: bucket > Settings > Object lifecycle rules)`);
