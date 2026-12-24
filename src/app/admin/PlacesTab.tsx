@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import AdminSkeleton from "./Skeletons";
 import { colors, type Theme } from "./theme";
 import { Hint, Kbd, useModKey } from "./Kbd";
 import LocationSection from "./LocationSection";
@@ -503,7 +504,7 @@ export default function PlacesTab({ theme }: { theme: Theme }) {
     });
   };
 
-  if (loading) return <p style={{ color: c.muted, fontSize: 14 }}>Loading…</p>;
+  if (loading) return <AdminSkeleton shape="rows" />;
   if (loadError) {
     return (
       <p style={{ color: c.danger, fontSize: 14 }}>

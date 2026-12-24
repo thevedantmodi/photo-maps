@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 
 import SiteHeader from './SiteHeader';
 import Mark from './Mark';
+import { YearsSkeleton } from './skeletons/MapSkeleton';
 
 const loadMap = () => import('./Map');
 
@@ -28,6 +29,7 @@ const Map = dynamic(loadMap, {
                     <span className="sr-only">Loading the map</span>
                 </div>
             </div>
+            <YearsSkeleton />
         </div>
     ),
 });

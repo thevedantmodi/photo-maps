@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useMemo } from "react";
+import AdminSkeleton from "./Skeletons";
 import { colors, type Theme } from "./theme";
 import EditModal, { type AdminPhoto } from "./EditModal";
 import { photoAlt } from "@/lib/alt";
@@ -138,7 +139,7 @@ export default function ManageTab({ theme }: { theme: Theme }) {
     setPhotos((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
   };
 
-  if (loading) return <p style={{ color: c.muted, fontSize: 14 }}>Loading…</p>;
+  if (loading) return <AdminSkeleton shape="grid" />;
 
   return (
     <>

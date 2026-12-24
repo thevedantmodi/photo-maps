@@ -2,7 +2,7 @@ export const dynamic = 'force-dynamic';
 
 import type { Metadata } from 'next';
 
-import Landing, { type RecentPhoto } from './components/Landing';
+import Landing, { type RecentPhoto } from '../components/Landing';
 import { getPublishedPhotos } from '@/lib/photos';
 import { photoTitle } from '@/lib/alt';
 import { focusFor, objectPosition } from '@/lib/landingPhoto';

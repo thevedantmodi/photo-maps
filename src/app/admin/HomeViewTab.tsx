@@ -12,6 +12,7 @@ import {
   homeZoom,
   type HomeView,
 } from "@/lib/homeView";
+import AdminSkeleton from "./Skeletons";
 import { colors, type Theme } from "./theme";
 
 const round = (n: number, places: number) => Math.round(n * 10 ** places) / 10 ** places;
@@ -98,7 +99,7 @@ export default function HomeViewTab({ theme }: { theme: Theme }) {
     }
   };
 
-  if (!view || !saved) return <p style={{ color: c.muted, fontSize: 14 }}>Loading…</p>;
+  if (!view || !saved) return <AdminSkeleton shape="map" />;
 
   const framed = fromPreview(view);
   const changed =

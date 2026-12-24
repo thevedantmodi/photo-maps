@@ -9,6 +9,7 @@ import {
   type Focus,
   type LandingPhotoSetting,
 } from "@/lib/landingPhoto";
+import AdminSkeleton from "./Skeletons";
 import { colors, PIN_COLOR, type Theme } from "./theme";
 
 interface PickerPhoto {
@@ -85,7 +86,7 @@ export default function LandingPhotoTab({ theme }: { theme: Theme }) {
     };
   }, []);
 
-  if (!photos) return <p style={{ color: c.muted, fontSize: 14 }}>Loading…</p>;
+  if (!photos) return <AdminSkeleton shape="grid" />;
   if (photos.length === 0) {
     return (
       <p style={{ color: status.kind === "error" ? c.danger : c.muted, fontSize: 14 }}>

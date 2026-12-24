@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useInView } from "./Reveal";
 import SiteHeader from "./SiteHeader";
 import YearFilter from "./YearFilter";
+import { Bone } from "./skeletons/Skeleton";
 import { reverseGeocode } from "@/lib/mapboxGeocode";
 import { getTrips, sample, tripDates } from "@/lib/trips";
 import { UNDATED, yearOf, yearQuery, yearValue } from "@/lib/yearParam";
@@ -185,7 +186,7 @@ export default function Directory({ photos, places, initialYear }: DirectoryProp
                           }. Open on the map`}
                         >
                           <span className="trip-when">{when}</span>
-                          <span className="trip-place">{name ?? "Loading…"}</span>
+                          <span className="trip-place">{name ?? <Bone className="sk-text" style={{ width: "70%" }} />}</span>
                           <span>{String(count).padStart(2, "0")}</span>
                           <span className="trip-strip" aria-hidden="true">
                             {strip.map((p) => (

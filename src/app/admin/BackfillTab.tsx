@@ -15,6 +15,7 @@ import {
 import { extractCamera } from "@/lib/camera";
 import { EXIF_PARSE_OPTIONS, exifDateInputValue, extractExifDate, extractGps } from "@/lib/gps";
 import CameraPicker from "./CameraPicker";
+import AdminSkeleton from "./Skeletons";
 import { colors, type Theme } from "./theme";
 
 interface ListPhoto extends BackfillPhoto {
@@ -158,7 +159,7 @@ export default function BackfillTab({ theme }: { theme: Theme }) {
   };
 
   if (loadError) return <p style={{ color: c.danger, fontSize: 14 }}>Error loading photos: {loadError}</p>;
-  if (!photos) return <p style={{ color: c.muted, fontSize: 14 }}>Loading…</p>;
+  if (!photos) return <AdminSkeleton shape="rows" />;
 
   const stillMissing = missingCamera(photos);
   const small: React.CSSProperties = { fontSize: 12, color: c.muted };
