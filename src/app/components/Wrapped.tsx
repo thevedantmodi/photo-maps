@@ -7,6 +7,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 
 import Mark from './Mark';
 import { rememberOpen } from '@/lib/photoTransition';
+import { usePendingOpen } from '../hooks/usePendingOpen';
 import { yearQuery } from '@/lib/yearParam';
 import type { WrappedPhoto, WrappedSlide, WrappedStory } from '@/lib/wrapped';
 
@@ -45,14 +46,22 @@ function cropStyle({ crop }: WrappedPhoto): React.CSSProperties | undefined {
  */
 function Photo({ photo, className, i = 0 }: { photo: WrappedPhoto; className?: string; i?: number }) {
   const year = useContext(YearContext);
+  const open = usePendingOpen();
+  const href = `/p/${photo.slug}${yearQuery(year, true)}`;
   return (
     <Link
-      href={`/p/${photo.slug}${yearQuery(year, true)}`}
+      href={href}
       scroll={false}
       className={`wr-dev wr-photo ${className ?? ''}`}
       style={row(i)}
       draggable={false}
-      onClick={(e) => rememberOpen(photo.slug, e.currentTarget)}
+      onClick={(e) => {
+        rememberOpen(photo.slug, e.currentTarget);
+        // Modified clicks open a new tab as usual.
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        open(href, e.currentTarget);
+      }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- served from R2, already sized */}
       <img src={photo.src} alt={photo.alt} draggable={false} style={cropStyle(photo)} />

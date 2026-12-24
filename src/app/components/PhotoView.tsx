@@ -7,6 +7,7 @@ import { animate, type AnimationPlaybackControls } from "framer-motion";
 import SiteHeader from "./SiteHeader";
 import { fireShutter } from "./Mark";
 import ShareButton from "./ShareButton";
+import { Bone } from "./skeletons/Skeleton";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import Link from "next/link";
 import { closeTarget, forget, openOrigin, rememberStep, returnFocus, takeStep, type Rect, type Step, type StepWords } from "@/lib/photoTransition";
@@ -1312,6 +1313,9 @@ export default function PhotoView({ photo, places, mode, prev, next, year: filte
             {/* eslint-disable-next-line @next/next/no-img-element -- R2 rendition, already sized */}
             <img className="pv-noscript" src={photo.large_url} alt={photoAlt(photo)} />
           </noscript>
+          {/* Opened by its address: the frame's place is held until the photo's shape is
+              known. Over the map the thumbnail is already there to grow from. */}
+          {!frame && mode === "page" && <Bone className="sk-fill" />}
           {frame && (
             <div
               ref={frameRef}

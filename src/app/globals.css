@@ -3333,6 +3333,197 @@ html:has(.pv) {
   }
 }
 
+/* ── Skeletons (components/skeletons) ──────────────────────────────────── */
+
+/* Grey blocks that breathe while a page or its pictures are on the way. Only opacity
+   moves, so nothing repaints. */
+.sk {
+  display: block;
+  background: var(--faint);
+  animation: sk-pulse 1400ms ease-in-out infinite;
+}
+
+/* On the map's grey, --faint all but disappears. */
+.mapframe .sk {
+  background: var(--rule);
+}
+
+.sk-enter {
+  animation: sk-enter var(--dur) var(--ease) both;
+}
+
+/* A line of text, sized by its width. */
+.sk-text {
+  display: inline-block;
+  height: 0.9em;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.sk-fill {
+  width: 100%;
+  height: 100%;
+}
+
+.pv-figure > .sk-fill {
+  position: absolute;
+  inset: 0;
+}
+
+.sk-years {
+  display: flex;
+  gap: 28px;
+  padding-left: 10px;
+  overflow: hidden;
+}
+
+.sk-row {
+  display: flex;
+  gap: 0.28em;
+  height: 0.95em;
+  margin-left: calc(var(--i) * 6%);
+}
+
+.sk-row .sk {
+  width: 4.5em;
+  height: 0.75em;
+}
+
+.sk-row .sk:last-child {
+  width: 5.5em;
+}
+
+.sk-cta {
+  width: 5em;
+  height: clamp(40px, 5vw, 72px);
+  flex: none;
+  margin-left: 45%;
+}
+
+.sk-hero-photo {
+  flex: 1 1 0;
+  width: min(420px, 100%);
+  min-height: 0;
+  max-height: 300px;
+}
+
+.sk-year {
+  width: 90px;
+  height: 36px;
+}
+
+.sk-trip {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--col-gap);
+  min-height: 56px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.sk-trip-photo {
+  width: 40px;
+  height: 40px;
+}
+
+.sk-echo {
+  width: 2.2em;
+  height: 0.75em;
+  margin-block: 0.08em;
+  font-size: clamp(80px, 28vw, 112px);
+}
+
+.sk-card {
+  aspect-ratio: 4 / 5;
+}
+
+.sk-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sk-rows .sk {
+  height: 52px;
+}
+
+.sk-map {
+  height: min(420px, 60dvh);
+}
+
+.sk-picker {
+  height: 220px;
+}
+
+/* A tapped photograph, until its page arrives (hooks/usePendingOpen). The pause keeps a
+   quick open from flickering. */
+.mk-thumb[data-pending] img,
+.photo-stack-item[data-pending] img,
+.recent-item[data-pending] img,
+.wr-photo[data-pending] img {
+  animation: sk-pulse 1400ms ease-in-out 150ms infinite;
+}
+
+/* Pictures still on their way sit on a tone of their own rather than on nothing. */
+.landing-photo,
+.trip-strip img,
+.admin-card img {
+  background: var(--faint);
+}
+
+@media (max-width: 767px) {
+  .sk-row {
+    flex-direction: column;
+    justify-content: space-around;
+    gap: 0;
+    height: 1.9em;
+    margin-left: calc(var(--i) * 5vw);
+  }
+
+  .sk-row:nth-child(4) {
+    display: none;
+  }
+
+  .sk-cta {
+    order: 3;
+    width: 100%;
+    height: 64px;
+    margin-left: 0;
+  }
+
+  .sk-hero-photo {
+    width: 100%;
+    max-height: none;
+  }
+
+  .sk-trip {
+    grid-template-columns: 56px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: 12px;
+    min-height: 64px;
+    align-content: center;
+  }
+
+  .sk-trip-photo {
+    grid-row: span 2;
+    width: 56px;
+    height: 44px;
+  }
+
+  .sk-year {
+    height: 30px;
+  }
+}
+
+@keyframes sk-pulse {
+  50% { opacity: 0.45; }
+}
+
+@keyframes sk-enter {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
 /* ── Keyframes ─────────────────────────────────────────────────────────── */
 
 @keyframes fade {

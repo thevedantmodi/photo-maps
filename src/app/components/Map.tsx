@@ -19,6 +19,7 @@ import {
 } from "@/lib/mapTerrain";
 import { useTerrainPreference } from "../hooks/useTerrainPreference";
 import { rememberOpen } from "@/lib/photoTransition";
+import { usePendingOpen } from "../hooks/usePendingOpen";
 
 import SiteHeader from "./SiteHeader";
 import YearFilter from "./YearFilter";
@@ -440,15 +441,14 @@ const MapComponent = ({ photos, places, home }: MapProps) => {
   );
 
   // The photo grows out of the thumbnail that was clicked (see PhotoView).
+  const pushPhoto = usePendingOpen();
   const openPhoto = useCallback(
     (photo: Photo, el: Element) => {
       rememberOpen(photo.friendly_name, el);
       // The year rides along, so Previous and Next on the photo stay within it.
-      router.push(`/p/${encodeURIComponent(photo.friendly_name)}${yearQuery(selectedYear, true)}`, {
-        scroll: false,
-      });
+      pushPhoto(`/p/${encodeURIComponent(photo.friendly_name)}${yearQuery(selectedYear, true)}`, el);
     },
-    [router, selectedYear],
+    [pushPhoto, selectedYear],
   );
 
   // Picking a year whose photos are all out of sight (another continent, the far side of

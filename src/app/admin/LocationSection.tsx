@@ -3,25 +3,16 @@
 import dynamic from "next/dynamic";
 import { formatCoord, parseLat, parseLon, splitCoordPair } from "@/lib/gps";
 import { colors, type Theme } from "./theme";
+import { Bone } from "../components/skeletons/Skeleton";
 import { Hint, Kbd } from "./Kbd";
 
 const MapPicker = dynamic(() => import("./MapPicker"), {
   ssr: false,
   loading: () => (
-    <div
-      style={{
-        height: 220,
-        borderRadius: 0,
-        background: "rgba(128,128,128,0.12)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        fontSize: 13,
-        opacity: 0.6,
-      }}
-    >
-      Loading map…
-    </div>
+    <>
+      <Bone className="sk-picker" />
+      <span className="sr-only">Loading map</span>
+    </>
   ),
 });
 

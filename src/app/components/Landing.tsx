@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import Reveal from './Reveal';
 import SiteHeader, { openSubscribe } from './SiteHeader';
 import { preloadMap } from './MapWrapper';
+import { usePendingOpen } from '../hooks/usePendingOpen';
 
 const ROWS = [0, 1, 2, 3];
 
@@ -51,6 +52,7 @@ function CropMarks() {
 export default function Landing({ photo, years, recent }: LandingProps) {
   const router = useRouter();
   const [leaving, setLeaving] = useState(false);
+  const open = usePendingOpen();
 
   // Photos used to open at /#<slug>. Those links live on in old messages, so send them on.
   useEffect(() => {
@@ -152,7 +154,15 @@ export default function Landing({ photo, years, recent }: LandingProps) {
             {recent.map((p, i) => (
               <li key={p.slug}>
                 <Reveal variant="develop" delay={(i % 4) * 90}>
-                  <Link href={`/p/${encodeURIComponent(p.slug)}`} className="recent-item">
+                  <Link
+                    href={`/p/${encodeURIComponent(p.slug)}`}
+                    className="recent-item"
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                      e.preventDefault();
+                      open(`/p/${encodeURIComponent(p.slug)}`, e.currentTarget, true);
+                    }}
+                  >
                     {/* eslint-disable-next-line @next/next/no-img-element -- served from R2, already sized */}
                     <img src={p.url} alt="" loading="lazy" />
                     <span className="recent-caption">
