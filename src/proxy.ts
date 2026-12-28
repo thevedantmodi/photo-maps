@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 import { SESSION_COOKIE, safeEqual, verifySession } from '@/lib/adminSession';
+import { isUploadToken, tokenMayCall } from '@/lib/uploadToken';
 
 export function proxy(req: NextRequest) {
     // The cookie from /admin-login covers the installed iOS app, which can't show the
@@ -11,7 +12,11 @@ export function proxy(req: NextRequest) {
 
     const basicAuth = req.headers.get('authorization');
 
-    if (basicAuth) {
+    if (tokenMayCall(req.method, req.nextUrl.pathname) && isUploadToken(basicAuth)) {
+        return NextResponse.next();
+    }
+
+    if (basicAuth?.startsWith('Basic ')) {
         const [, encoded] = basicAuth.split(' ');
         const [user, ...rest] = atob(encoded).split(':');
         const pass = rest.join(':');

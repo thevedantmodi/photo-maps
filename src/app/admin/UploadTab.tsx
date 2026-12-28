@@ -13,6 +13,33 @@ import {
   parseLat,
   parseLon,
 } from "@/lib/gps";
+import {
+  contentTypeFor,
+  PROTOCOL_VERSION,
+  SLUG_RE,
+  slugify,
+  type CheckRequest,
+  type CheckResponse,
+  type CheckResult,
+  type PrepareRequest,
+  type PrepareResponse,
+  type ProcessRequest,
+  type ProcessResponse,
+} from "@/lib/uploadContract";
+
+// What to do with a file, as the protocol's two "may I" fields put it.
+type Choice = Pick<PrepareRequest, "friendly_name" | "if_exists" | "if_same_shot">;
+
+async function postJson<T>(url: string, body: unknown): Promise<T> {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data) throw new Error(data?.message || `HTTP ${res.status}`);
+  return data as T;
+}
 
 export default function UploadTab({ theme }: { theme: Theme }) {
   const c = colors(theme);
@@ -38,16 +65,13 @@ export default function UploadTab({ theme }: { theme: Theme }) {
   const [statusMsg, setStatusMsg] = useState("");
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
+  // Set when the file is already posted, or its name taken: nothing is sent until answered.
+  const [conflict, setConflict] = useState<CheckResult | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const slugify = (name: string) =>
-    name
-      .toLowerCase()
-      .replace(/\.[^.]+$/, "")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "");
-
   const handleFile = (f: File) => {
+    setConflict(null);
+    setStatusMsg("");
     setFile(f);
     setFriendlyName(slugify(f.name));
     setLat("");
@@ -98,61 +122,82 @@ export default function UploadTab({ theme }: { theme: Theme }) {
     setGpsSource("exif");
   };
 
-  const handleUpload = useCallback(async () => {
-    if (!file || !friendlyName) return;
+  const handleUpload = useCallback(async (choice?: Choice) => {
+    if (!file || !friendlyName || uploading) return;
+    const contentType = contentTypeFor(file.name);
+    if (!contentType) return setStatusMsg("Error: only JPEG, PNG and HEIC can be uploaded.");
+    if (!SLUG_RE.test(friendlyName)) {
+      return setStatusMsg("Error: the slug can use lowercase letters, numbers and single hyphens.");
+    }
     setUploading(true);
+    setConflict(null);
     setProgress(10);
     try {
-      const ext = file.name.substring(file.name.lastIndexOf("."));
-      const originalKey = `originals/${friendlyName}${ext}`;
+      if (!choice) {
+        setStatusMsg("Checking…");
+        const { files } = await postJson<CheckResponse>("/api/upload/check", {
+          protocol_version: PROTOCOL_VERSION,
+          files: [{ friendly_name: friendlyName, original_name: file.name }],
+        } satisfies CheckRequest);
+        if (files[0].result !== "new") {
+          setConflict(files[0]);
+          setStatusMsg("");
+          return;
+        }
+        choice = { friendly_name: friendlyName, if_exists: "fail", if_same_shot: "fail" };
+      }
+      const replacing = choice.if_exists === "replace";
 
       setStatusMsg("Getting upload URL…");
-      const urlRes = await fetch("/api/upload", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ key: originalKey, contentType: file.type }),
-      });
-      if (!urlRes.ok) throw new Error("Failed to get upload URL");
-      const { uploadUrl } = await urlRes.json();
+      const { upload_url, key } = await postJson<PrepareResponse>("/api/upload", {
+        protocol_version: PROTOCOL_VERSION,
+        ...choice,
+        original_name: file.name,
+        content_type: contentType,
+        size: file.size,
+      } satisfies PrepareRequest);
 
       setStatusMsg("Uploading to R2…");
       setProgress(35);
-      const putRes = await fetch(uploadUrl, {
+      const putRes = await fetch(upload_url, {
         method: "PUT",
         body: file,
-        headers: { "Content-Type": file.type },
+        headers: { "Content-Type": contentType },
       });
       if (!putRes.ok) throw new Error("R2 upload failed");
 
       setStatusMsg("Processing image…");
       setProgress(70);
-      const latNum = parseLat(lat);
-      const lonNum = parseLon(lon);
-      const processRes = await fetch("/api/admin/process", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          key: originalKey,
-          friendly_name: friendlyName,
-          original_name: file.name,
-          caption,
-          alt_text: altText.trim() || null,
-          lat: latNum,
-          lon: lonNum,
-          // The photo had GPS and the operator removed it: don't let the
-          // server put the EXIF coordinates back.
-          gps_cleared:
-            exifCoords !== null && (latNum === null || lonNum === null),
-          date: exifDate ? null : date || null,
-        }),
-      });
-      if (!processRes.ok) {
-        const err = await processRes.json();
-        throw new Error(err.error || "Processing failed");
-      }
+      // Replacing keeps the pin on the site unless one was set by hand just now: the
+      // file's own coordinates mustn't overwrite a corrected location.
+      const keepPin = replacing && gpsSource === "exif";
+      const latNum = keepPin ? null : parseLat(lat);
+      const lonNum = keepPin ? null : parseLon(lon);
+      const paired = latNum !== null && lonNum !== null;
+      const done = await postJson<ProcessResponse>("/api/admin/process", {
+        protocol_version: PROTOCOL_VERSION,
+        ...choice,
+        key,
+        original_name: file.name,
+        caption,
+        alt_text: altText.trim() || null,
+        lat: paired ? latNum : null,
+        lon: paired ? lonNum : null,
+        // The photo had GPS and the operator removed it: don't let the server put the
+        // EXIF coordinates back.
+        gps_cleared: !keepPin && exifCoords !== null && !paired,
+        date: exifDate ? null : date || null,
+        publish: true,
+      } satisfies ProcessRequest);
 
       setProgress(100);
-      setStatusMsg("Done! Photo published.");
+      setStatusMsg(
+        done.status === "published"
+          ? replacing
+            ? "Done! Picture replaced."
+            : "Done! Photo published."
+          : "Done! Picture replaced; it's still a draft.",
+      );
       setFile(null);
       setFriendlyName("");
       setCaption("");
@@ -171,17 +216,17 @@ export default function UploadTab({ theme }: { theme: Theme }) {
     } finally {
       setUploading(false);
     }
-  }, [file, friendlyName, caption, altText, lat, lon, exifCoords, date, exifDate]);
+  }, [file, friendlyName, uploading, caption, altText, lat, lon, gpsSource, exifCoords, date, exifDate]);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-        handleUpload();
+        if (!conflict) handleUpload();
       }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [handleUpload]);
+  }, [handleUpload, conflict]);
 
   const { input: inputStyle, label: labelStyle } = fieldStyles(c);
 
@@ -213,7 +258,7 @@ export default function UploadTab({ theme }: { theme: Theme }) {
         <input
           ref={inputRef}
           type="file"
-          accept="image/*"
+          accept="image/jpeg,image/png,image/heic,image/heif,.heic,.heif,.hif"
           style={{ display: "none" }}
           onChange={(e) => {
             const f = e.target.files?.[0];
@@ -227,7 +272,10 @@ export default function UploadTab({ theme }: { theme: Theme }) {
       </label>
       <input
         value={friendlyName}
-        onChange={(e) => setFriendlyName(e.target.value)}
+        onChange={(e) => {
+          setFriendlyName(e.target.value);
+          setConflict(null);
+        }}
         placeholder="city-landmark"
         style={{ ...inputStyle, marginBottom: 16 }}
       />
@@ -238,7 +286,7 @@ export default function UploadTab({ theme }: { theme: Theme }) {
       <textarea
         value={caption}
         onChange={(e) => setCaption(e.target.value)}
-        placeholder="Optional caption"
+        placeholder="Blank keeps what's posted, or reads the file's caption"
         rows={3}
         style={{ ...inputStyle, marginBottom: 16, resize: "vertical" }}
       />
@@ -330,9 +378,46 @@ export default function UploadTab({ theme }: { theme: Theme }) {
         }}
       />
 
+      {conflict && (
+        <div role="alert" style={{ border: `1px solid ${c.inputBorder}`, padding: 12, marginBottom: 12, fontSize: 13, color: c.text }}>
+          <p style={{ margin: "0 0 10px" }}>
+            {conflict.result === "same_shot" ? "This shot is already posted." : "That slug is used by another photo."}
+          </p>
+          {conflict.matches.map((m) => (
+            <div key={m.friendly_name} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={m.thumb_url} alt="" width={48} height={48} style={{ objectFit: "cover" }} />
+              <span style={{ flex: 1, overflowWrap: "anywhere" }}>
+                {m.friendly_name}
+                {m.status !== "published" && " (draft)"}
+              </span>
+              <button
+                type="button"
+                className="text-btn ul"
+                onClick={() => handleUpload({ friendly_name: m.friendly_name, if_exists: "replace", if_same_shot: "allow" })}
+              >
+                Replace
+              </button>
+            </div>
+          ))}
+          <div style={{ display: "flex", gap: 16 }}>
+            <button
+              type="button"
+              className="text-btn ul"
+              onClick={() => handleUpload({ friendly_name: conflict.suggested_name, if_exists: "fail", if_same_shot: "allow" })}
+            >
+              Upload as new ({conflict.suggested_name})
+            </button>
+            <button type="button" className="text-btn ul" onClick={() => setConflict(null)}>
+              Skip
+            </button>
+          </div>
+        </div>
+      )}
+
       <button
-        onClick={handleUpload}
-        disabled={!file || !friendlyName || uploading}
+        onClick={() => handleUpload()}
+        disabled={!file || !friendlyName || uploading || conflict !== null}
         style={{
           width: "100%",
           padding: "10px",

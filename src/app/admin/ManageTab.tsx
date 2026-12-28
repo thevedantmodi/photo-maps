@@ -46,7 +46,16 @@ export default function ManageTab({ theme }: { theme: Theme }) {
   // Narrow the grid to the photos that still need a date, to fill them in through Edit.
   const [onlyUndated, setOnlyUndated] = useState(false);
   const anyUndated = photos.some((p) => p.date == null);
-  const listed = onlyUndated && anyUndated ? photos.filter((p) => p.date == null) : photos;
+  // Likewise the drafts waiting to be published.
+  const [onlyDrafts, setOnlyDrafts] = useState(false);
+  const anyDrafts = photos.some((p) => p.status !== "published");
+  const listed = useMemo(
+    () =>
+      photos.filter(
+        (p) => !(onlyUndated && anyUndated && p.date != null) && !(onlyDrafts && anyDrafts && p.status === "published"),
+      ),
+    [photos, onlyUndated, anyUndated, onlyDrafts, anyDrafts],
+  );
 
   const [view, setView] = useState<ManageView>(DEFAULT_VIEW);
   useEffect(() => setView(loadView()), []);
@@ -194,6 +203,15 @@ export default function ManageTab({ theme }: { theme: Theme }) {
             </select>
           </label>
         )}
+        {anyDrafts && (
+          <label className="admin-view-field">
+            <span className="label">Status</span>
+            <select value={onlyDrafts ? "drafts" : "all"} onChange={(e) => setOnlyDrafts(e.target.value === "drafts")}>
+              <option value="all">All</option>
+              <option value="drafts">Drafts</option>
+            </select>
+          </label>
+        )}
         <span className="admin-view-count" style={{ color: c.muted }}>
           {listed.length} {listed.length === 1 ? "photo" : "photos"}
         </span>
@@ -226,6 +244,11 @@ export default function ManageTab({ theme }: { theme: Theme }) {
                   <img src={photo.thumb_url} alt={photoAlt(photo)} />
                   <span className="admin-card-meta">
                     <span className="admin-card-name">{photo.friendly_name}</span>
+                    {photo.status !== "published" && (
+                      <span className="admin-card-line" style={{ color: c.danger, fontWeight: 600 }}>
+                        Draft
+                      </span>
+                    )}
                     {photo.caption && (
                       <span className="admin-card-line" style={{ color: c.captionText }}>
                         {photo.caption}
