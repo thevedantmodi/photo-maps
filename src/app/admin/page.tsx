@@ -11,6 +11,7 @@ import BackfillTab from "./BackfillTab";
 import LandingPhotoTab from "./LandingPhotoTab";
 import ShareCardsTab from "./ShareCardsTab";
 import WrappedEmailTab from "./WrappedEmailTab";
+import StraysTab from "./StraysTab";
 // Mapbox needs the browser; the tab only mounts once picked.
 const HomeViewTab = dynamic(() => import("./HomeViewTab"), { ssr: false });
 
@@ -40,6 +41,7 @@ const SECTIONS = [
       { id: "backfill", label: "Camera backfill" },
       { id: "cards", label: "Share cards" },
       { id: "wrapped", label: "Wrapped email" },
+      { id: "strays", label: "Stray uploads" },
     ],
   },
 ] as const;
@@ -115,6 +117,7 @@ export default function AdminPage() {
         {tab === "landing" && <LandingPhotoTab theme={theme} />}
         {tab === "cards" && <ShareCardsTab theme={theme} />}
         {tab === "wrapped" && <WrappedEmailTab theme={theme} />}
+        {tab === "strays" && <StraysTab theme={theme} />}
       </div>
     </main>
   );

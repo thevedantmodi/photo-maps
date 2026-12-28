@@ -15,12 +15,21 @@ An interactive map of geotagged travel photos. Photos are hung on a Mapbox map l
 - **Light | Dark** — follows the system until chosen; switching dims the page like gallery lights while the map restyles.
 - **Follow** — `/feed.xml` RSS feed of recent photos, and an email signup under Subscribe in the menu (double opt-in through Resend) with a weekly digest that only goes out when there are new photos.
 - **Admin** at `/admin` (HTTP Basic Auth) with these tabs:
-  - **Upload** — upload photos (including HEIC) with caption, location, and date.
-  - **Manage** — edit, rotate, and delete photos.
+  - **Upload** — upload photos (JPEG, PNG, HEIC) with caption, location, and date; asks before replacing one already posted.
+  - **Manage** — edit, rotate, publish drafts, and delete photos.
+  - **Stray uploads** — originals left behind by uploads that never finished.
   - **Places** — add, edit, and remove custom place labels without a redeploy.
   - **Home view** — frame where the map opens for a first visit.
   - **Landing photo** — keep the newest upload in front of the title or pin one, and pick the focal point its crop keeps in view.
   - **Wrapped email** — preview the year's Wrapped email (`src/emails/WrappedEmail.tsx`, in the digest's design), send a test to one address, then send it to every subscriber as a Resend broadcast (the year has to be typed to confirm).
+
+## Uploading from Framelog
+
+[Framelog](https://github.com/thevedantmodi/framelog) uploads web exports here as drafts,
+with `UPLOAD_TOKEN` (set it to a long random value; unset turns token uploads off). The
+protocol is [docs/UPLOAD_PROTOCOL.md](docs/UPLOAD_PROTOCOL.md). This repo owns it: the schema
+is `src/lib/uploadContract.ts` and the fixtures in `contract/upload/` are copied into Framelog,
+whose CI fails if they differ. `npm test` checks the schema against them.
 
 ## Design
 

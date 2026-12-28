@@ -1,48 +1,50 @@
 import { NextRequest, NextResponse, after } from 'next/server';
-import { GetObjectCommand, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
-import { r2, getPublicUrl } from '@/lib/r2';
+import { GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
+import { deleteObject, getPublicUrl, r2 } from '@/lib/r2';
 import { db } from '@/db';
 import { photos } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import sharp from 'sharp';
 import exifr from 'exifr';
 import { EXIF_PARSE_OPTIONS, coercePair, extractExifDate, extractGps } from '@/lib/gps';
-import { extractCamera } from '@/lib/camera';
+import { CAMERA_FIELDS, extractCamera } from '@/lib/camera';
 import { getBaseUrl } from '@/lib/baseUrl';
 import { generateAndStoreShareCard } from '@/lib/shareCardStore';
 import { toSharpInput } from '@/lib/heic';
+import { MAX_UPLOAD_BYTES, processRequest, type ProcessResponse } from '@/lib/uploadContract';
+import { fileText, findConflicts, mergeOnReplace, refusal } from '@/lib/uploadRules';
+import { listForChecks, readRequest, uploadError } from '@/lib/uploadServer';
+import { isUploadToken } from '@/lib/uploadToken';
 
 export const maxDuration = 60;
 
 export async function POST(req: NextRequest) {
-  const { key, friendly_name, original_name, caption, alt_text, lat, lon, gps_cleared, date } = await req.json();
-  const altText = typeof alt_text === 'string' && alt_text.trim() ? alt_text.trim() : null;
+  const { data, response } = await readRequest(req, processRequest);
+  if (!data) return response;
 
-  if (!key || !friendly_name) {
-    return NextResponse.json({ error: 'key and friendly_name required' }, { status: 400 });
+  if (data.publish && isUploadToken(req.headers.get('authorization'))) {
+    return uploadError('unauthorized', 'The upload token cannot publish.', 403);
   }
 
-  // Coordinates pinned in the admin UI win over whatever EXIF says. When the
-  // operator deliberately emptied a prefilled location, gps_cleared keeps the
-  // EXIF fallback from putting it back.
-  const pinnedGps = coercePair(lat, lon);
-  if (pinnedGps === null && (lat != null || lon != null) && !gps_cleared) {
-    return NextResponse.json(
-      { error: 'lat and lon must both be given, with lat in [-90, 90] and lon in [-180, 180]' },
-      { status: 400 },
-    );
-  }
-
-  // Typed in the admin UI; only used when the photo carries no date of its own.
-  const manualDate = date ? new Date(date) : null;
-  if (manualDate && Number.isNaN(manualDate.getTime())) {
-    return NextResponse.json({ error: 'date must be a valid date' }, { status: 400 });
-  }
-
+  const { key, friendly_name, original_name } = data;
   const BUCKET = process.env.R2_BUCKET!;
 
   try {
-    const obj = await r2.send(new GetObjectCommand({ Bucket: BUCKET, Key: key }));
+    // Checked again here: something may have been posted since the upload URL was issued.
+    const conflicts = findConflicts(await listForChecks(), data);
+    const refused = refusal(conflicts, data);
+    if (refused) {
+      return uploadError(refused, refused === 'exists' ? `"${friendly_name}" is already used.` : 'This shot is already posted.');
+    }
+
+    const obj = await r2.send(new GetObjectCommand({ Bucket: BUCKET, Key: key })).catch((e) => {
+      if (e?.name === 'NoSuchKey') return null;
+      throw e;
+    });
+    if (!obj) return uploadError('upload_missing', 'The uploaded file is not there. Upload it again.');
+    if ((obj.ContentLength ?? 0) > MAX_UPLOAD_BYTES) {
+      return uploadError('too_large', 'The file is over the size limit.');
+    }
     const chunks: Uint8Array[] = [];
     for await (const chunk of obj.Body as AsyncIterable<Uint8Array>) chunks.push(chunk);
     const buffer = Buffer.concat(chunks);
@@ -53,94 +55,98 @@ export async function POST(req: NextRequest) {
     const thumbName = `${friendly_name}_${version}_thumb.jpg`;
     const largeName = `${friendly_name}_${version}_large.jpg`;
 
-    const [previous] = await db
-      .select({ thumb_name: photos.thumb_name, large_name: photos.large_name })
-      .from(photos)
-      .where(eq(photos.friendly_name, friendly_name))
-      .limit(1);
+    const [previous] = await db.select().from(photos).where(eq(photos.friendly_name, friendly_name)).limit(1);
 
     const imageBuf = await toSharpInput(buffer);
     const [thumbBuf, largeBuf, exifData] = await Promise.all([
       sharp(imageBuf).rotate().resize(300, 300, { fit: 'inside' }).jpeg({ quality: 80 }).toBuffer(),
       sharp(imageBuf).rotate().resize(1600, 1600, { fit: 'inside' }).jpeg({ quality: 85 }).toBuffer(),
-      exifr.parse(buffer, EXIF_PARSE_OPTIONS)
+      exifr.parse(buffer, { ...EXIF_PARSE_OPTIONS, iptc: true })
         .catch((e) => { console.error('[exifr error]', e); return null; }),
     ]);
 
-    const gps = pinnedGps ?? (gps_cleared ? null : extractGps(exifData));
-    const dateTaken = extractExifDate(exifData)?.date ?? manualDate;
-    // What it was taken with: the original is deleted below, so this is the one chance.
-    const camera = extractCamera(exifData);
+    // Replacing swaps the picture: what the photo already says stays unless a new value
+    // was sent. A different shot under the same name takes the new file's date and camera.
+    const sameShot = previous ? conflicts.sameShot.some((p) => p.friendly_name === friendly_name) : false;
+    const text = fileText(exifData);
+    const pinned = coercePair(data.lat, data.lon);
+    const previousGps = coercePair(previous?.lat, previous?.lon);
+    const gps = pinned ?? (data.gps_cleared ? null : (previousGps ?? extractGps(exifData)));
 
-    console.log(`[process] key=${key} gps=${JSON.stringify(gps)} date=${dateTaken} bufLen=${buffer.length}`);
+    const fileDate = extractExifDate(exifData)?.date ?? (data.date ? new Date(data.date) : null);
+    const camera = extractCamera(exifData);
+    if (previous) {
+      for (const field of CAMERA_FIELDS) {
+        Object.assign(camera, { [field]: mergeOnReplace<unknown>(sameShot, previous[field], camera[field]) });
+      }
+    }
+
+    const values = {
+      thumb_name: thumbName,
+      large_name: largeName,
+      original_name,
+      caption: data.caption.trim() || previous?.caption || text.caption,
+      alt_text: data.alt_text?.trim() || previous?.alt_text || text.alt_text,
+      lat: gps?.latitude ?? null,
+      lon: gps?.longitude ?? null,
+      date: previous ? mergeOnReplace(sameShot, previous.date, fileDate) : fileDate,
+      ...camera,
+      status: previous?.status ?? (data.publish ? 'published' : 'draft'),
+    };
 
     await Promise.all([
       r2.send(new PutObjectCommand({ Bucket: BUCKET, Key: thumbName, Body: thumbBuf, ContentType: 'image/jpeg' })),
       r2.send(new PutObjectCommand({ Bucket: BUCKET, Key: largeName, Body: largeBuf, ContentType: 'image/jpeg' })),
-      r2.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: key })),
     ]);
 
-    await db.insert(photos).values({
-      friendly_name,
-      thumb_name: thumbName,
-      large_name: largeName,
-      original_name: original_name ?? key,
-      caption: caption || null,
-      alt_text: altText,
-      lat: gps?.latitude ?? null,
-      lon: gps?.longitude ?? null,
-      date: dateTaken,
-      ...camera,
-      status: 'published',
-    }).onConflictDoUpdate({
-      target: photos.friendly_name,
-      set: {
-        thumb_name: thumbName,
-        large_name: largeName,
-        caption: caption || null,
-        alt_text: altText,
-        lat: gps?.latitude ?? null,
-        lon: gps?.longitude ?? null,
-        date: dateTaken,
-        ...camera,
-        status: 'published',
-      },
-    });
+    const insert = db.insert(photos).values({ friendly_name, ...values });
+    const saved = await (data.if_exists === 'replace'
+      ? insert.onConflictDoUpdate({ target: photos.friendly_name, set: values })
+      : insert.onConflictDoNothing()
+    ).returning({ id: photos.id });
+    if (saved.length === 0) {
+      await Promise.all([deleteObject(thumbName), deleteObject(largeName)]);
+      return uploadError('exists', `"${friendly_name}" is already used.`);
+    }
 
-    // The row now points at the new files; drop the ones it replaced.
-    if (previous) {
-      await Promise.all(
-        [previous.thumb_name, previous.large_name]
-          .filter((name) => name !== thumbName && name !== largeName)
-          .map((name) =>
-            r2.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: name })).catch((e) =>
-              console.error('[process] could not delete replaced object', name, e),
-            ),
-          ),
+    // Only now is the original safe to drop: until the row exists, a retry needs it.
+    // Anything left behind shows up under Stray uploads in the admin.
+    await Promise.all(
+      [key, previous?.thumb_name, previous?.large_name]
+        .filter((name): name is string => !!name && name !== thumbName && name !== largeName)
+        .map((name) => deleteObject(name).catch((e) => console.error('[process] could not delete', name, e))),
+    );
+
+    if (values.status === 'published') {
+      const base = await getBaseUrl(req.headers);
+      after(() =>
+        generateAndStoreShareCard(
+          {
+            friendly_name,
+            caption: values.caption,
+            original_name,
+            date: values.date?.toISOString() ?? null,
+            lat: values.lat,
+            lon: values.lon,
+            large_name: largeName,
+            large_url: getPublicUrl(largeName),
+            ...camera,
+            share_card_nonce: previous?.share_card_nonce,
+          },
+          base
+        )
       );
     }
 
-    const base = await getBaseUrl(req.headers);
-    after(() =>
-      generateAndStoreShareCard(
-        {
-          friendly_name,
-          caption: caption || null,
-          original_name: original_name ?? key,
-          date: dateTaken?.toISOString() ?? null,
-          lat: gps?.latitude ?? null,
-          lon: gps?.longitude ?? null,
-          large_name: largeName,
-          large_url: getPublicUrl(largeName),
-          ...camera,
-        },
-        base
-      )
-    );
-
-    return NextResponse.json({ ok: true, lat: gps?.latitude ?? null, lon: gps?.longitude ?? null });
+    return NextResponse.json({
+      ok: true,
+      friendly_name,
+      status: values.status,
+      lat: values.lat,
+      lon: values.lon,
+    } satisfies ProcessResponse);
   } catch (e) {
     console.error('[process error]', e);
-    return NextResponse.json({ error: String(e) }, { status: 500 });
+    return uploadError('processing_failed', String(e));
   }
 }

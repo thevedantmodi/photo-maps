@@ -62,7 +62,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   // Caption, date, location (as its place name), camera and exposure all show on the card,
   // so any of them changing means new cards. The lens does not.
   const CARD_FIELDS = ['caption', 'date', 'lat', 'lon', 'camera', 'focal_length_mm', 'f_number', 'exposure_s', 'iso'];
-  if (CARD_FIELDS.some((k) => k in update)) {
+  // A draft gets its card when it is published.
+  if (row.status === 'published' && CARD_FIELDS.some((k) => k in update)) {
     const base = await getBaseUrl(req.headers);
     const caption = 'caption' in update ? (update.caption as string | null) : row.caption;
     const date = 'date' in update ? (update.date as Date | null) : row.date;

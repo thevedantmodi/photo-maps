@@ -57,28 +57,31 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       ),
     );
 
-    const base = await getBaseUrl(req.headers);
-    after(() =>
-      generateAndStoreShareCard(
-        {
-          friendly_name: row.friendly_name,
-          caption: row.caption,
-          original_name: row.original_name,
-          date: row.date?.toISOString() ?? null,
-          lat: row.lat,
-          lon: row.lon,
-          large_name: largeName,
-          large_url: getPublicUrl(largeName),
-          camera: row.camera,
-          focal_length_mm: row.focal_length_mm,
-          f_number: row.f_number,
-          exposure_s: row.exposure_s,
-          iso: row.iso,
-          share_card_nonce: row.share_card_nonce,
-        },
-        base
-      )
-    );
+    // A draft gets its card when it is published.
+    if (row.status === 'published') {
+      const base = await getBaseUrl(req.headers);
+      after(() =>
+        generateAndStoreShareCard(
+          {
+            friendly_name: row.friendly_name,
+            caption: row.caption,
+            original_name: row.original_name,
+            date: row.date?.toISOString() ?? null,
+            lat: row.lat,
+            lon: row.lon,
+            large_name: largeName,
+            large_url: getPublicUrl(largeName),
+            camera: row.camera,
+            focal_length_mm: row.focal_length_mm,
+            f_number: row.f_number,
+            exposure_s: row.exposure_s,
+            iso: row.iso,
+            share_card_nonce: row.share_card_nonce,
+          },
+          base
+        )
+      );
+    }
 
     return NextResponse.json({
       ok: true,

@@ -103,7 +103,7 @@ export default function EditModal({ photo, theme, onClose, onSaved, onRotated, o
   const shutterNum = parseShutter(shutter);
   const cameraInvalid = [focalNum, fNum, isoNum, shutterNum].includes(undefined);
 
-  const handleSave = useCallback(async () => {
+  const handleSave = useCallback(async (publish = false) => {
     if (cameraInvalid) {
       setStatusMsg("Error: focal length, aperture, shutter and ISO must be numbers (shutter like 1/250), or empty.");
       return;
@@ -139,8 +139,16 @@ export default function EditModal({ photo, theme, onClose, onSaved, onRotated, o
         const err = await res.json();
         throw new Error(err.error || "Save failed");
       }
+      // Published only after the save, so it goes out with what's in the form.
+      let published: Partial<AdminPhoto> = {};
+      if (publish) {
+        const out = await fetch(`/api/admin/photos/${photo.id}/publish`, { method: "POST" });
+        if (!out.ok) throw new Error((await out.json().catch(() => ({}))).error || "Publish failed");
+        published = { status: "published", created_at: (await out.json()).created_at };
+      }
       onSaved({
         ...photo,
+        ...published,
         caption: caption || null,
         alt_text: altText.trim() || null,
         lat: latNum,
@@ -401,9 +409,11 @@ export default function EditModal({ photo, theme, onClose, onSaved, onRotated, o
 
           {/* Less common actions, out of the way of the form. */}
           <div className="admin-sheet-more">
-            <button type="button" className="text-btn ul" onClick={rebuildCard} disabled={rebuilding}>
-              {rebuilding ? "Rebuilding share card…" : "Rebuild share card"}
-            </button>
+            {photo.status === "published" && (
+              <button type="button" className="text-btn ul" onClick={rebuildCard} disabled={rebuilding}>
+                {rebuilding ? "Rebuilding share card…" : "Rebuild share card"}
+              </button>
+            )}
             <button type="button" className="text-btn ul" onClick={onDelete} style={{ color: c.danger }}>
               Delete photo
             </button>
@@ -422,7 +432,7 @@ export default function EditModal({ photo, theme, onClose, onSaved, onRotated, o
             </button>
             <button
               type="button"
-              onClick={handleSave}
+              onClick={() => handleSave()}
               disabled={saving}
               style={{
                 flex: 2,
@@ -436,8 +446,22 @@ export default function EditModal({ photo, theme, onClose, onSaved, onRotated, o
                 opacity: saving ? 0.5 : 1,
               }}
             >
-              {saving ? "Saving…" : "Save"}
+              {saving ? "Saving…" : photo.status === "published" ? "Save" : "Save draft"}
             </button>
+            {photo.status !== "published" && (
+              <button
+                type="button"
+                onClick={() => {
+                  // No pin means it never shows on the map: worth a second look.
+                  if ((latNum === null || lonNum === null) && !window.confirm("Publish without a location?")) return;
+                  handleSave(true);
+                }}
+                disabled={saving}
+                style={{ ...secondaryBtn, flex: 2 }}
+              >
+                Publish
+              </button>
+            )}
           </div>
           <Hint theme={theme} keyboard style={{ marginTop: 8, justifyContent: "center" }}>
             <Kbd theme={theme}>{mod}</Kbd>
