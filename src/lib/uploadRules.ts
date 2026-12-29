@@ -1,5 +1,5 @@
 // What the server decides about an upload, kept free of the database so it can be tested.
-import { hash8, MAX_SLUG } from './uploadContract';
+import { hash8, MAX_SLUG, slugifyText } from './uploadContract';
 
 export interface ExistingPhoto {
   friendly_name: string;
@@ -65,16 +65,34 @@ export function mergeOnReplace<T>(sameShot: boolean, existing: T | null, fromFil
   return sameShot ? (existing ?? fromFile) : (fromFile ?? existing);
 }
 
+function text(value: unknown): string | null {
+  const v = Array.isArray(value) ? value[0] : value;
+  const s = typeof v === 'object' && v !== null ? (v as { value?: unknown }).value : v;
+  return typeof s === 'string' && s.trim() ? s.trim() : null;
+}
+
+/** The slug from the file's Title (Lightroom's Metadata panel), or null if it gives none. */
+export function titleSlug(exif: Record<string, unknown> | null | undefined): string | null {
+  return slugifyText(text(exif?.title) ?? '') || null;
+}
+
+/**
+ * Whether the file itself says all a published photo needs: title, caption, alt text,
+ * location and date. A token upload of such a file is published; the rest stay drafts.
+ */
+export function isComplete(
+  exif: Record<string, unknown> | null | undefined,
+  has: { location: boolean; date: boolean },
+): boolean {
+  const { caption, alt_text } = fileText(exif);
+  return !!(titleSlug(exif) && caption && alt_text && has.location && has.date);
+}
+
 /**
  * Caption and alt text stored in the file (Lightroom's Metadata panel), as exifr returns
  * them: XMP values may be a plain string or {lang, value}.
  */
 export function fileText(exif: Record<string, unknown> | null | undefined) {
-  const text = (value: unknown): string | null => {
-    const v = Array.isArray(value) ? value[0] : value;
-    const s = typeof v === 'object' && v !== null ? (v as { value?: unknown }).value : v;
-    return typeof s === 'string' && s.trim() ? s.trim() : null;
-  };
   return {
     caption: text(exif?.description) ?? text(exif?.Caption),
     alt_text: text(exif?.AltTextAccessibility),

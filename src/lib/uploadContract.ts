@@ -33,9 +33,15 @@ export function originalKey(friendlyName: string, contentType: ContentType): str
 }
 
 export function slugify(fileName: string): string {
-  return fileName
+  return slugifyText(fileName.replace(/\.[^.]+$/, ''));
+}
+
+/** As slugify, for text with no extension to drop. Accented letters keep their base letter. */
+export function slugifyText(text: string): string {
+  return text
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
     .toLowerCase()
-    .replace(/\.[^.]+$/, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
     .slice(0, MAX_SLUG)

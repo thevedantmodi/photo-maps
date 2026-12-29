@@ -12,7 +12,7 @@ import { getBaseUrl } from '@/lib/baseUrl';
 import { generateAndStoreShareCard } from '@/lib/shareCardStore';
 import { toSharpInput } from '@/lib/heic';
 import { MAX_UPLOAD_BYTES, processRequest, type ProcessResponse } from '@/lib/uploadContract';
-import { fileText, findConflicts, mergeOnReplace, refusal } from '@/lib/uploadRules';
+import { fileText, findConflicts, isComplete, mergeOnReplace, refusal } from '@/lib/uploadRules';
 import { listForChecks, readRequest, uploadError } from '@/lib/uploadServer';
 import { isUploadToken } from '@/lib/uploadToken';
 
@@ -22,7 +22,8 @@ export async function POST(req: NextRequest) {
   const { data, response } = await readRequest(req, processRequest);
   if (!data) return response;
 
-  if (data.publish && isUploadToken(req.headers.get('authorization'))) {
+  const byToken = isUploadToken(req.headers.get('authorization'));
+  if (data.publish && byToken) {
     return uploadError('unauthorized', 'The upload token cannot publish.', 403);
   }
 
@@ -91,7 +92,11 @@ export async function POST(req: NextRequest) {
       lon: gps?.longitude ?? null,
       date: previous ? mergeOnReplace(sameShot, previous.date, fileDate) : fileDate,
       ...camera,
-      status: previous?.status ?? (data.publish ? 'published' : 'draft'),
+      status:
+        previous?.status ??
+        (data.publish || (byToken && isComplete(exifData, { location: !!gps, date: !!fileDate }))
+          ? 'published'
+          : 'draft'),
     };
 
     await Promise.all([

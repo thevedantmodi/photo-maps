@@ -27,7 +27,7 @@ One upload contract, used by both the admin Upload tab and Framelog, and enforce
 | Date, camera, lens, exposure | The export's own EXIF, read by the server as for any UI upload. |
 | Date or camera the export lacks | Framelog's `catalog.db`, matched by the `hash8` in the filename. Not every export has a catalog row. |
 | Location | Typed into the GPS field of Lightroom Classic's Library Metadata panel, only on the photos picked for export. Coordinates come from Google Maps (right-click the spot, click to copy) or a phone photo taken there. Export with **Remove Location Info** unticked. |
-| Slug | The export's filename by default; the user can override it. |
+| Slug | The export's Title (Lightroom's Metadata panel), else its filename; the user can override it. |
 | Caption, alt text | Typed in Lightroom's Metadata panel (Caption; Alt Text is in the IPTC fields) and read from the export, or typed in the admin. |
 
 Reading caption and alt text from the export is the one server change here. It needs no new
@@ -272,7 +272,7 @@ test.
 | `date` | `YYYY-MM-DDTHH:mm` or null. Used only when the file has no date, as now. |
 | `if_exists` | `fail` or `replace`. The UI sends `replace` after a confirm. |
 | `if_same_shot` | `fail` or `allow`. |
-| `publish` | `false` stores a new photo as `draft`. A replace keeps the old status. |
+| `publish` | `false` stores a new photo as `draft`, unless a token upload is complete (§5). A replace keeps the old status. |
 | Unknown fields | Rejected. |
 
 ### 3.5 Errors
@@ -300,15 +300,16 @@ A `401` from the proxy is plain text today, so clients must not assume a JSON bo
 | **Bearer `UPLOAD_TOKEN`** | **Recommended.** Accepted only for `POST /api/upload/check`, `POST /api/upload` and `POST /api/admin/process`. Revocable on its own. Store it in the macOS Keychain, not `framelog_config.json`. |
 | Signed requests or OAuth | More than one user on one machine needs. |
 
-Token callers can't publish: `publish: true` is refused. They can `replace`, which is needed
+Token callers can't ask to publish: `publish: true` is refused. The server publishes a new token
+upload itself when the file is complete (§5). They can `replace`, which is needed
 for re-exports. Note that replacing a published photo changes what visitors see at once, so
 Framelog sends `replace` only after a click.
 
 ## 5. Drafts
 
-Everything Framelog uploads is a draft (`publish: false`), with or without a location.
-Publishing happens in the admin, after checking caption, alt text and pin. The one exception
-is a replace, which keeps the status the photo already has.
+Framelog sends `publish: false`. A new photo is published anyway when the file itself carries a
+Title, caption, alt text, location and date. Anything less is a draft, published in the admin
+after checking caption, alt text and pin. A replace keeps the status the photo already has.
 
 Public queries already filter on `status = 'published'`. Still needed:
 
@@ -358,7 +359,8 @@ drops cross-field rules such as the lat/lon pair, so the fixtures are the real c
   `processed/` today. They must also watch `web/`, `full/` and `print/` and sort each into its
   own `YYYY/MM/`, and leave `edits/` alone.
 - One file at a time. Record `(sha256, friendly_name, uploaded_at)` locally to skip repeats.
-- Default slug is the UI's slugified filename; let the user override it, since it is the public URL.
+- Default slug is the UI's: the slugified Title, else the slugified filename. Let the user override
+  it, since it is the public URL.
 
 ### 7.1 Upload screen
 
