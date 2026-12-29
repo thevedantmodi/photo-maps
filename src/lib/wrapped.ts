@@ -300,6 +300,22 @@ const LIGHT_THUMBS: Record<number, Record<Light, string>> = {
   },
 };
 
+/**
+ * The hand-set config and light thumbnails name photos by slug. This swaps any slug a
+ * photo has since been renamed from for its current one, so a rename keeps it in the story.
+ */
+function followRenames<T>(value: T, photos: Photo[]): T {
+  const now = new Map(photos.flatMap((ph) => (ph.previous_names ?? []).map((old) => [old, ph.friendly_name] as const)));
+  const swap = (v: unknown): unknown => {
+    if (typeof v === 'string') return now.get(v) ?? v;
+    if (Array.isArray(v)) return v.map(swap);
+    if (!v || typeof v !== 'object') return v;
+    // Keys too: crops, dayLabels and lightOverrides are keyed by slug.
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [now.get(k) ?? k, k === 'kind' ? x : swap(x)]));
+  };
+  return swap(value) as T;
+}
+
 // ── The computed part ──────────────────────────────────────────────────────
 
 const MONTHS = [
@@ -345,7 +361,7 @@ export function roundShutter(s: number): string {
  * published photo (any year), so the hand-set extras from the year before can be found.
  */
 export function getWrapped(photos: Photo[], year: number, now = new Date()): WrappedStory | null {
-  const config = WRAPPED[year];
+  const config = WRAPPED[year] && followRenames(WRAPPED[year], photos);
   const opens = WRAPPED_OPENS[year];
   if (!config || !opens || opens > now.toISOString().slice(0, 10)) return null;
 
@@ -380,7 +396,7 @@ export function getWrapped(photos: Photo[], year: number, now = new Date()): Wra
     const l = lightOf(ph, config.lightOverrides);
     if (l) lights[l]++;
   }
-  const thumbs = LIGHT_THUMBS[year] ?? {};
+  const thumbs: Partial<Record<Light, string>> = followRenames(LIGHT_THUMBS[year] ?? {}, photos);
   const lightRows = (
     [
       ['Sunset', 'sunset'],
@@ -561,7 +577,7 @@ export interface WrappedEmailPlan {
  */
 export function getWrappedEmail(photos: Photo[], year: number, now = new Date()): WrappedEmailPlan | null {
   const story = getWrapped(photos, year, now);
-  const config = WRAPPED[year];
+  const config = WRAPPED[year] && followRenames(WRAPPED[year], photos);
   if (!story || !config) return null;
   const bySlug = new Map(photos.map((ph) => [ph.friendly_name, ph]));
   const pick = ({ slug, title, when }: EmailPick) => {

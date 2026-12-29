@@ -1,0 +1,1 @@
+ALTER TABLE "photos" ADD COLUMN IF NOT EXISTS "previous_names" text[] DEFAULT '{}'::text[] NOT NULL;

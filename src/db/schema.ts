@@ -6,6 +6,9 @@ export const photos = pgTable(
   {
     id: uuid('id').primaryKey().default(sql`uuid_generate_v4()`),
     friendly_name: text('friendly_name').unique().notNull(),
+    // Names this photo was published under before a rename: /p/<old> redirects to the
+    // current one, and no other photo may take them.
+    previous_names: text('previous_names').array().notNull().default(sql`'{}'::text[]`),
     thumb_name: text('thumb_name').notNull(),
     large_name: text('large_name').notNull(),
     original_name: text('original_name').notNull(),

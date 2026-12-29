@@ -130,6 +130,10 @@ Whatever is in the boxes at upload time wins over the file's EXIF. Clearing a pr
 
 The EXIF capture date is used when present. If the file has none, the date entered on upload is used instead.
 
+## Renaming a photo
+
+The name (`/p/<name>`) is editable in the admin's edit window. A published photo's old names keep redirecting to the current one and can't be given to another photo. Wrapped's hand-set config follows renames.
+
 ## Database migrations
 
 Schema lives in `src/db/schema.ts` (`photos` and `places`). `drizzle-kit` reads `DATABASE_URL_UNPOOLED` from the environment:

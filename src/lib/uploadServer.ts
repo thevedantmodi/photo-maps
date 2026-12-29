@@ -21,6 +21,7 @@ export function listForChecks() {
   return db
     .select({
       friendly_name: photos.friendly_name,
+      previous_names: photos.previous_names,
       original_name: photos.original_name,
       status: photos.status,
       caption: photos.caption,

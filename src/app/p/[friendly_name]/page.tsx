@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 
 import PhotoView from '@/app/components/PhotoView';
 import type { Photo } from '@/app/types';
 import { photoAlt, photoTitle } from '@/lib/alt';
 import { getBaseUrl } from '@/lib/baseUrl';
-import { getPhotoBySlug, getPublishedPhotos } from '@/lib/photos';
+import { getPhotoBySlug, getPublishedPhotos, getRenamedSlug } from '@/lib/photos';
 import { photoNeighbours } from '@/lib/photoSequence';
-import { parseYear } from '@/lib/yearParam';
+import { parseYear, yearQuery } from '@/lib/yearParam';
 import { getPlaces } from '@/lib/places';
 import { CARD } from '@/lib/shareTokens';
 import { AUTHOR, RSS_ALTERNATE, SITE_NAME } from '@/lib/site';
@@ -113,9 +113,14 @@ export default async function PhotoPage({ params, searchParams }: Props) {
     getPlaces(),
     getPublishedPhotos(),
   ]);
-  if (!photo) notFound();
-
   const year = parseYear(query.year);
+  if (!photo) {
+    // Renamed: send old links on. Temporary, as a photo can be renamed back.
+    const renamed = await getRenamedSlug(friendly_name);
+    if (renamed) redirect(`/p/${encodeURIComponent(renamed)}${yearQuery(year, true)}`);
+    notFound();
+  }
+
   const steps = photoNeighbours(all, friendly_name, year);
 
   const base = await getBaseUrl();

@@ -1,7 +1,7 @@
 import { after } from 'next/server';
 
 import { getBaseUrl } from '@/lib/baseUrl';
-import { getPhotoBySlug } from '@/lib/photos';
+import { getPhotoBySlug, getRenamedSlug } from '@/lib/photos';
 import { getPublicUrl } from '@/lib/r2';
 import { renderShareCardPng } from '@/lib/shareCard';
 import { generateAndStoreShareCard, shareCardKey } from '@/lib/shareCardStore';
@@ -29,7 +29,15 @@ export async function GET(
   const theme: CardTheme = search.get('theme') === 'light' ? 'light' : 'dark';
   const base = await getBaseUrl(req.headers);
   const photo = await getPhotoBySlug(slug);
-  if (!photo) return new Response('Not found', { status: 404 });
+  if (!photo) {
+    // An old link preview asking for a renamed photo's card.
+    const renamed = await getRenamedSlug(slug);
+    if (!renamed) return new Response('Not found', { status: 404 });
+    return new Response(null, {
+      status: 307,
+      headers: { Location: `/api/share/${encodeURIComponent(renamed)}?${search}`, 'Cache-Control': SHORT_CACHE_CONTROL },
+    });
+  }
 
   const version = shareVersion(photo);
   // Only a URL carrying the current version may sit in the CDN for a day: it can never
