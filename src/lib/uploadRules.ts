@@ -77,6 +77,18 @@ export function titleSlug(exif: Record<string, unknown> | null | undefined): str
 }
 
 /**
+ * Whether the file itself says all a published photo needs: title, caption, alt text,
+ * location and date. A token upload of such a file is published; the rest stay drafts.
+ */
+export function isComplete(
+  exif: Record<string, unknown> | null | undefined,
+  has: { location: boolean; date: boolean },
+): boolean {
+  const { caption, alt_text } = fileText(exif);
+  return !!(titleSlug(exif) && caption && alt_text && has.location && has.date);
+}
+
+/**
  * Caption and alt text stored in the file (Lightroom's Metadata panel), as exifr returns
  * them: XMP values may be a plain string or {lang, value}.
  */

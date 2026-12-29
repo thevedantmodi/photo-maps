@@ -1,4 +1,5 @@
-// The token Framelog uploads with. It opens only the upload routes and can't publish.
+// The token Framelog uploads with. It opens only the upload routes and can't ask to publish:
+// the server publishes its upload only when the file is complete (isComplete).
 import { safeEqual } from './adminSession';
 
 const UPLOAD_PATHS = new Set(['/api/upload', '/api/upload/check', '/api/admin/process']);

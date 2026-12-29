@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 import * as c from './uploadContract';
-import { fileText, findConflicts, freeName, mergeOnReplace, refusal, titleSlug } from './uploadRules';
+import { fileText, findConflicts, freeName, isComplete, mergeOnReplace, refusal, titleSlug } from './uploadRules';
 
 const dir = join(__dirname, '../../contract/upload/v1');
 const load = (path: string) => JSON.parse(readFileSync(join(dir, path), 'utf8'));
@@ -80,4 +80,13 @@ test('titleSlug turns the file’s title into a slug', () => {
   assert.equal(titleSlug({ title: 'San Francisco Golden Gate Bridge' }), 'san-francisco-golden-gate-bridge');
   assert.equal(titleSlug({ title: ' — ' }), null);
   assert.equal(titleSlug(null), null);
+});
+
+test('isComplete needs title, caption, alt text, location and date', () => {
+  const exif = { title: 'Gates', description: 'Dusk', AltTextAccessibility: 'Red gates' };
+  const has = { location: true, date: true };
+  assert.equal(isComplete(exif, has), true);
+  for (const key of Object.keys(exif)) assert.equal(isComplete({ ...exif, [key]: ' ' }, has), false);
+  assert.equal(isComplete(exif, { ...has, location: false }), false);
+  assert.equal(isComplete(exif, { ...has, date: false }), false);
 });
