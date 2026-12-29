@@ -26,6 +26,7 @@ import {
   type ProcessRequest,
   type ProcessResponse,
 } from "@/lib/uploadContract";
+import { titleSlug } from "@/lib/uploadRules";
 
 // What to do with a file, as the protocol's two "may I" fields put it.
 type Choice = Pick<PrepareRequest, "friendly_name" | "if_exists" | "if_same_shot">;
@@ -87,6 +88,9 @@ export default function UploadTab({ theme }: { theme: Theme }) {
       .then(({ default: exifr }) => exifr.parse(f, EXIF_PARSE_OPTIONS))
       .then((data) => {
         const exif = data as Record<string, unknown> | null;
+        // A title beats the filename, but not a slug typed while the file was being read.
+        const titled = titleSlug(exif);
+        if (titled) setFriendlyName((name) => (name === slugify(f.name) ? titled : name));
         const taken = extractExifDate(exif);
         if (taken) setExifDate(exifDateInputValue(taken));
         const gps = extractGps(exif);

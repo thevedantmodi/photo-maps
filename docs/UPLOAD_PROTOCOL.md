@@ -27,7 +27,7 @@ One upload contract, used by both the admin Upload tab and Framelog, and enforce
 | Date, camera, lens, exposure | The export's own EXIF, read by the server as for any UI upload. |
 | Date or camera the export lacks | Framelog's `catalog.db`, matched by the `hash8` in the filename. Not every export has a catalog row. |
 | Location | Typed into the GPS field of Lightroom Classic's Library Metadata panel, only on the photos picked for export. Coordinates come from Google Maps (right-click the spot, click to copy) or a phone photo taken there. Export with **Remove Location Info** unticked. |
-| Slug | The export's filename by default; the user can override it. |
+| Slug | The export's Title (Lightroom's Metadata panel), else its filename; the user can override it. |
 | Caption, alt text | Typed in Lightroom's Metadata panel (Caption; Alt Text is in the IPTC fields) and read from the export, or typed in the admin. |
 
 Reading caption and alt text from the export is the one server change here. It needs no new
@@ -358,7 +358,8 @@ drops cross-field rules such as the lat/lon pair, so the fixtures are the real c
   `processed/` today. They must also watch `web/`, `full/` and `print/` and sort each into its
   own `YYYY/MM/`, and leave `edits/` alone.
 - One file at a time. Record `(sha256, friendly_name, uploaded_at)` locally to skip repeats.
-- Default slug is the UI's slugified filename; let the user override it, since it is the public URL.
+- Default slug is the UI's: the slugified Title, else the slugified filename. Let the user override
+  it, since it is the public URL.
 
 ### 7.1 Upload screen
 

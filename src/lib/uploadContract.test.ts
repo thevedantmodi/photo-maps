@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 import * as c from './uploadContract';
-import { fileText, findConflicts, freeName, mergeOnReplace, refusal } from './uploadRules';
+import { fileText, findConflicts, freeName, mergeOnReplace, refusal, titleSlug } from './uploadRules';
 
 const dir = join(__dirname, '../../contract/upload/v1');
 const load = (path: string) => JSON.parse(readFileSync(join(dir, path), 'utf8'));
@@ -73,4 +73,11 @@ test('fileText reads plain and language-tagged values', () => {
     alt_text: 'Gates',
   });
   assert.deepEqual(fileText(null), { caption: null, alt_text: null });
+});
+
+test('titleSlug turns the file’s title into a slug', () => {
+  assert.equal(titleSlug({ title: { lang: 'x-default', value: 'San José: St. Helena' } }), 'san-jose-st-helena');
+  assert.equal(titleSlug({ title: 'San Francisco Golden Gate Bridge' }), 'san-francisco-golden-gate-bridge');
+  assert.equal(titleSlug({ title: ' — ' }), null);
+  assert.equal(titleSlug(null), null);
 });
