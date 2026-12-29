@@ -12,8 +12,18 @@ import {
   legacyShareCardKey,
   shareCardKey,
 } from '@/lib/shareCardStore';
+import { MAX_SLUG, SLUG_RE } from '@/lib/uploadContract';
+import { namesAfterRename, takenNames } from '@/lib/uploadRules';
+import { listForChecks } from '@/lib/uploadServer';
 
 export const maxDuration = 30;
+
+function deleteShareCards(friendly_name: string) {
+  return Promise.all([
+    ...CARD_THEMES.map((theme) => deleteObject(shareCardKey(friendly_name, theme))),
+    deleteObject(legacyShareCardKey(friendly_name)),
+  ]);
+}
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -23,6 +33,25 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
   const body = await req.json();
   const update: Record<string, unknown> = {};
+
+  // Unchanged is skipped, so a photo with a name from before the slug rule still saves.
+  let name = row.friendly_name;
+  if ('friendly_name' in body && body.friendly_name !== row.friendly_name) {
+    name = String(body.friendly_name);
+    if (name.length > MAX_SLUG || !SLUG_RE.test(name)) {
+      return NextResponse.json(
+        { error: `Name must be lowercase letters, numbers and single hyphens, up to ${MAX_SLUG} characters.` },
+        { status: 400 },
+      );
+    }
+    const others = (await listForChecks()).filter((p) => p.friendly_name !== row.friendly_name);
+    if (takenNames(others).has(name)) {
+      return NextResponse.json({ error: `"${name}" is already used.` }, { status: 409 });
+    }
+    update.friendly_name = name;
+    update.previous_names = namesAfterRename(row, name);
+  }
+  const renamed = name !== row.friendly_name;
 
   if ('caption' in body) update.caption = body.caption ?? null;
   if ('alt_text' in body) update.alt_text = body.alt_text?.trim() || null;
@@ -57,13 +86,22 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     return NextResponse.json({ error: 'No fields to update' }, { status: 400 });
   }
 
-  await db.update(photos).set(update).where(eq(photos.id, id));
+  try {
+    await db.update(photos).set(update).where(eq(photos.id, id));
+  } catch (e) {
+    // Another photo took the name between the check and the write.
+    if (renamed && (await db.select({ id: photos.id }).from(photos).where(eq(photos.friendly_name, name))).length) {
+      return NextResponse.json({ error: `"${name}" is already used.` }, { status: 409 });
+    }
+    throw e;
+  }
 
   // Caption, date, location (as its place name), camera and exposure all show on the card,
-  // so any of them changing means new cards. The lens does not.
+  // so any of them changing means new cards. The lens does not. The card also prints the
+  // photo's link and is stored under its name, so a rename does too.
   const CARD_FIELDS = ['caption', 'date', 'lat', 'lon', 'camera', 'focal_length_mm', 'f_number', 'exposure_s', 'iso'];
   // A draft gets its card when it is published.
-  if (row.status === 'published' && CARD_FIELDS.some((k) => k in update)) {
+  if (row.status === 'published' && (renamed || CARD_FIELDS.some((k) => k in update))) {
     const base = await getBaseUrl(req.headers);
     const caption = 'caption' in update ? (update.caption as string | null) : row.caption;
     const date = 'date' in update ? (update.date as Date | null) : row.date;
@@ -76,10 +114,10 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       exposure_s: camera.exposure_s !== undefined ? camera.exposure_s : row.exposure_s,
       iso: camera.iso !== undefined ? camera.iso : row.iso,
     };
-    after(() =>
-      generateAndStoreShareCard(
+    after(async () => {
+      await generateAndStoreShareCard(
         {
-          friendly_name: row.friendly_name,
+          friendly_name: name,
           caption,
           original_name: row.original_name,
           date: date?.toISOString() ?? null,
@@ -91,8 +129,11 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
           share_card_nonce: row.share_card_nonce,
         },
         base
-      )
-    );
+      );
+      if (renamed) await deleteShareCards(row.friendly_name);
+    });
+  } else if (renamed) {
+    after(() => deleteShareCards(row.friendly_name));
   }
 
   return NextResponse.json({ ok: true });
@@ -107,8 +148,7 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
   await Promise.all([
     deleteObject(row.thumb_name),
     deleteObject(row.large_name),
-    ...CARD_THEMES.map((theme) => deleteObject(shareCardKey(row.friendly_name, theme))),
-    deleteObject(legacyShareCardKey(row.friendly_name)),
+    deleteShareCards(row.friendly_name),
   ]);
 
   await db.delete(photos).where(eq(photos.id, id));

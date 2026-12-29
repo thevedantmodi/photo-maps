@@ -4,6 +4,8 @@ import { hash8, MAX_SLUG } from './uploadContract';
 export interface ExistingPhoto {
   friendly_name: string;
   original_name: string;
+  /** Names it was published under before: still its own (old links redirect there). */
+  previous_names?: readonly string[];
 }
 
 export function findConflicts<P extends ExistingPhoto>(
@@ -11,8 +13,11 @@ export function findConflicts<P extends ExistingPhoto>(
   file: { friendly_name: string; original_name: string },
 ) {
   const hash = hash8(file.original_name);
+  const nameRow = existing.find((p) => p.friendly_name === file.friendly_name) ?? null;
   return {
-    nameRow: existing.find((p) => p.friendly_name === file.friendly_name) ?? null,
+    nameRow,
+    /** The photo renamed away from this name. It can't be replaced under it, only avoided. */
+    renamedRow: nameRow ? null : (existing.find((p) => p.previous_names?.includes(file.friendly_name)) ?? null),
     sameShot: hash ? existing.filter((p) => hash8(p.original_name) === hash) : [],
   };
 }
@@ -22,9 +27,27 @@ export function refusal(
   conflicts: ReturnType<typeof findConflicts>,
   choice: { if_exists: 'fail' | 'replace'; if_same_shot: 'fail' | 'allow' },
 ): 'exists' | 'same_shot' | null {
+  if (conflicts.renamedRow) return 'exists';
   if (conflicts.nameRow && choice.if_exists === 'fail') return 'exists';
   if (conflicts.sameShot.length > 0 && choice.if_same_shot === 'fail') return 'same_shot';
   return null;
+}
+
+/** Every name a new photo may not use. */
+export function takenNames(existing: readonly ExistingPhoto[]): Set<string> {
+  return new Set(existing.flatMap((p) => [p.friendly_name, ...(p.previous_names ?? [])]));
+}
+
+/**
+ * The old names to keep after a rename. A draft's name was never public, so only a
+ * published one is remembered; going back to an earlier name takes it off the list.
+ */
+export function namesAfterRename(
+  photo: { friendly_name: string; previous_names: readonly string[]; status: string },
+  name: string,
+): string[] {
+  const kept = photo.previous_names.filter((n) => n !== name);
+  return photo.status === 'published' ? [...kept, photo.friendly_name] : kept;
 }
 
 /** `name` if it is free, else name-2, name-3, … within the slug length limit. */

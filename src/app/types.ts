@@ -2,6 +2,7 @@
 export interface Photo {
   id: string;
   friendly_name: string;
+  previous_names: string[];
   thumb_name: string;
   large_name: string;
   original_name: string;

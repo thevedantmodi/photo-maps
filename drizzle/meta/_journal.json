@@ -43,6 +43,13 @@
       "when": 1795021330394,
       "tag": "0005_share_card_nonce",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798521258543,
+      "tag": "0006_photo_previous_names",
+      "breakpoints": true
     }
   ]
 }

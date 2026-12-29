@@ -40,6 +40,7 @@ interface EditModalProps {
 export default function EditModal({ photo, theme, onClose, onSaved, onRotated, onDelete }: EditModalProps) {
   const c = colors(theme);
   const mod = useModKey();
+  const [name, setName] = useState(photo.friendly_name);
   const [caption, setCaption] = useState(photo.caption ?? "");
   const [altText, setAltText] = useState(photo.alt_text ?? "");
   const savedLat = photo.lat != null ? formatCoord(photo.lat) : "";
@@ -118,6 +119,7 @@ export default function EditModal({ photo, theme, onClose, onSaved, onRotated, o
     setStatusMsg("");
     try {
       const body: Record<string, unknown> = {
+        friendly_name: name.trim(),
         caption: caption || null,
         alt_text: altText.trim() || null,
         lat: latNum,
@@ -149,6 +151,7 @@ export default function EditModal({ photo, theme, onClose, onSaved, onRotated, o
       onSaved({
         ...photo,
         ...published,
+        friendly_name: name.trim(),
         caption: caption || null,
         alt_text: altText.trim() || null,
         lat: latNum,
@@ -167,7 +170,7 @@ export default function EditModal({ photo, theme, onClose, onSaved, onRotated, o
     } finally {
       setSaving(false);
     }
-  }, [altText, caption, coordsInvalid, date, latNum, lonNum, onClose, onSaved, photo, cameraInvalid, cameraName, lens, focalNum, fNum, shutterNum, isoNum]);
+  }, [name, altText, caption, coordsInvalid, date, latNum, lonNum, onClose, onSaved, photo, cameraInvalid, cameraName, lens, focalNum, fNum, shutterNum, isoNum]);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -279,6 +282,24 @@ export default function EditModal({ photo, theme, onClose, onSaved, onRotated, o
                 </button>
               ))}
             </div>
+          </div>
+
+          <label style={labelStyle} htmlFor="edit-name">
+            Name
+          </label>
+          <input
+            id="edit-name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            style={{ ...inputStyle, marginBottom: 4 }}
+          />
+          <div style={{ fontSize: 11, color: c.muted, marginBottom: 16 }}>
+            {photo.status === "published"
+              ? `The photo's link, /p/${name.trim()}. Old links will redirect.`
+              : `The photo's link, /p/${name.trim()}.`}
           </div>
 
           <label style={labelStyle} htmlFor="edit-caption">

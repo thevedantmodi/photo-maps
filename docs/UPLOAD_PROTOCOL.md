@@ -284,7 +284,7 @@ test.
 | `bad_request` | 400 | Stop. It's a bug. |
 | `unsupported_version` | 400 | Stop. Update Framelog. |
 | `unauthorized` | 401 | Stop. Fix the token. |
-| `exists` | 409 | The name is taken. Run `check` again and ask. |
+| `exists` | 409 | The name is taken. Run `check` again and ask. A name a photo was renamed away from stays taken, even with `if_exists: "replace"`; `check` reports it as `name_taken` with that photo's current name in `matches`. |
 | `same_shot` | 409 | The shot is already posted. Run `check` again and ask. |
 | `too_large`, `unsupported_type` | 413, 415 | Skip the file. |
 | `upload_missing` | 409 | Start again from 3.1. |
