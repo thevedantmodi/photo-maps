@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import type { BackfillPhoto } from "@/lib/backfill";
-import { hasCamera } from "@/lib/camera";
+import { hasCamera, lensName } from "@/lib/camera";
 import { colors, type Theme } from "./theme";
 
 const MY_CAMERAS = ["Sony α7C II", "Apple iPhone 16 Pro", "Apple iPhone 13 Pro", "DJI Mavic Air 2"];
@@ -36,7 +36,7 @@ export default function CameraPicker({
   const shown = photos
     .filter((p) => showAll || !hasCamera(p))
     .sort((a, b) => (a.date ?? "").localeCompare(b.date ?? ""));
-  const lenses = [...new Set(photos.map((p) => p.lens).filter((l): l is string => Boolean(l)))].sort();
+  const lenses = [...new Set(photos.map((p) => p.lens && lensName(p.lens)).filter((l): l is string => Boolean(l)))].sort();
   const cameras = [...new Set([...MY_CAMERAS, ...photos.map((p) => p.camera).filter((x): x is string => Boolean(x))])];
 
   const click = (i: number, shift: boolean) => {

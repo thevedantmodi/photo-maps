@@ -82,6 +82,14 @@ const SONY_MODELS: Record<string, string> = {
   "DSC-RX1RM2": "RX1R II",
 };
 
+// Third-party lenses that report a model code, by their exact EXIF string.
+const LENSES: Record<string, string> = {
+  "E 28-75mm F2.8 A063": "Tamron 28-75mm F2.8 G2",
+};
+
+/** A lens as people say it; one not in the table stays as the file wrote it. */
+export const lensName = (lens: string) => LENSES[lens] ?? lens;
+
 const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim().replace(/\s+/g, " ") : null);
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : null);
 
@@ -109,7 +117,7 @@ export function extractCamera(exif: Record<string, unknown> | null | undefined):
   const iso = num(exif.ISO) ?? num(exif.ISOSpeedRatings) ?? num(exif.PhotographicSensitivity);
   return {
     camera: cameraName(exif.Make, exif.Model),
-    lens,
+    lens: lens && lensName(lens),
     focal_length_mm: num(exif.FocalLength),
     f_number: num(exif.FNumber),
     exposure_s: num(exif.ExposureTime),
@@ -131,7 +139,8 @@ export function formatShutter(s: number): string {
 
 /** "Sony α7C II · FE 40mm F2.5 G", or whichever half is known; null for neither. */
 export function cameraLine(c: Partial<CameraDetails>): string | null {
-  const parts = [c.camera, c.lens].filter((p): p is string => Boolean(p));
+  // Photos saved before a lens was in the table still hold the raw code.
+  const parts = [c.camera, c.lens && lensName(c.lens)].filter((p): p is string => Boolean(p));
   return parts.length ? parts.join(" · ") : null;
 }
 
