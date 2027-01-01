@@ -257,7 +257,7 @@ function PlaceModal({ place, theme, unit, onUnitChange, onClose, onSaved }: Plac
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Great Barrier Reef"
+          placeholder="Great Barrier Reef, Australia"
           autoFocus
           style={{ ...inputStyle(), marginBottom: 16 }}
         />

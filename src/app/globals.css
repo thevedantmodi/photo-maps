@@ -607,9 +607,10 @@ button:active:not(:disabled) {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 24px;
   padding: 24px 0 32px;
   min-height: 0;
+  container-type: inline-size;
 }
 
 /* Crop marks: a small cross at each corner of the first screen, ruled in on load. */
@@ -644,9 +645,8 @@ button:active:not(:disabled) {
 
 .landing-rows {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  font-size: clamp(40px, 5vw, 72px);
+  /* Sized to the hero, so the one line spans it at any width. */
+  font-size: 7.2cqw;
   line-height: 0.95;
   font-weight: 700;
   letter-spacing: -0.035em;
@@ -657,32 +657,46 @@ button:active:not(:disabled) {
 .landing-row {
   display: flex;
   gap: 0.28em;
-  margin-left: calc(var(--i) * 6%);
-  color: var(--row-color);
-  animation:
-    row-in 450ms var(--ease) calc(150ms + var(--i) * 60ms) both,
-    row-dim 400ms ease calc(450ms + var(--i) * 60ms) both;
+  animation: row-in 450ms var(--ease) 150ms both;
 }
 
-.landing-row:nth-child(1) { --row-color: var(--ink); }
-.landing-row:nth-child(2) { --row-color: var(--echo-1); }
-.landing-row:nth-child(3) { --row-color: var(--echo-2); }
-.landing-row:nth-child(4) { --row-color: var(--echo-3); }
+/* The photograph fills what's left of the first screen, with Enter on it. */
+.landing-frame {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+/* Shade under Enter, so white type reads on a bright photograph too. */
+.landing-frame[data-photo="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 40% 0 0;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.6));
+  pointer-events: none;
+  animation: develop 600ms var(--ease) 400ms both;
+}
 
 .landing-enter {
   position: relative;
-  align-self: flex-start;
-  margin-left: 45%;
-  display: flex;
+  z-index: 1;
+  display: inline-flex;
   align-items: center;
   gap: 0.28em;
-  font-size: clamp(40px, 5vw, 72px);
+  font-size: clamp(32px, 5vw, 72px);
   line-height: 0.95;
   font-weight: 700;
   letter-spacing: -0.035em;
   text-transform: uppercase;
   text-decoration: none;
   animation: row-in 450ms var(--ease) 420ms both;
+}
+
+.landing-frame[data-photo="true"] .landing-enter {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  color: #fff;
 }
 
 .arrow {
@@ -696,12 +710,10 @@ a:hover > .arrow {
 }
 
 .landing-photo {
-  position: relative;
-  display: block;
-  flex: 1 1 0;
-  width: min(420px, 100%);
-  min-height: 0;
-  max-height: 300px;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   animation: develop 600ms var(--ease) 400ms both;
 }
@@ -846,14 +858,15 @@ a:hover > .arrow {
 
 /* Enter: the rows slide off to the right in turn, then the map takes over. */
 .landing[data-leaving="true"] .landing-row {
-  animation: row-out 400ms var(--ease) calc(var(--i) * 40ms) both;
+  animation: row-out 400ms var(--ease) both;
 }
 
 .landing[data-leaving="true"] .landing-enter {
   animation: row-out 400ms var(--ease) 160ms both;
 }
 
-.landing[data-leaving="true"] .landing-photo {
+.landing[data-leaving="true"] .landing-photo,
+.landing[data-leaving="true"] .landing-frame::after {
   animation: undevelop 300ms var(--ease) 50ms both;
 }
 
@@ -876,33 +889,17 @@ a:hover > .arrow {
   }
 
   .landing-rows {
-    font-size: clamp(30px, 10.4vw, 44px);
+    font-size: 12cqw;
   }
 
   .landing-row {
     flex-direction: column;
     gap: 0;
-    margin-left: calc(var(--i) * 5vw);
   }
 
-  .landing-row:nth-child(4) {
-    display: none;
-  }
-
-  .landing-photo {
-    width: 100%;
-    max-height: none;
-  }
-
-  .landing-enter {
-    order: 3;
-    margin-left: 0;
-    align-self: stretch;
-    justify-content: space-between;
-    min-height: 64px;
-    border-top: 1px solid var(--ink);
-    border-bottom: 1px solid var(--ink);
-    font-size: 32px;
+  .landing-frame[data-photo="true"] .landing-enter {
+    right: 16px;
+    bottom: 16px;
   }
 
   .landing-foot {
@@ -3083,86 +3080,47 @@ html:has(.pv) {
   padding: 0 var(--gutter) 40px;
 }
 
+/* The page's name at the landing title's size, its count at the far end of the line. */
 .dir-head {
-  padding: 24px 0 32px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--col-gap);
+  padding: 24px 0 20px;
 }
 
-.dir-table {
-  position: relative;
-  width: 100%;
+.dir-head h1 {
+  margin: 0;
+  font-size: 7.2vw;
+  line-height: 0.95;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
 }
 
 .dir-sum {
-  margin: 6px 0 0;
-  font-size: 15px;
-  color: var(--muted);
+  flex: none;
+  margin: 0;
+  font-size: 20px;
   font-variant-numeric: tabular-nums;
 }
 
-/* Trips (Directory.tsx): the year each began on the left, its trips on the right. The
-   column heads span both, so the row's four columns line up under theirs. */
-.dir-table {
-  --trip-year: 160px;
-}
-
-.dir-row,
-.dir-cols {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) 64px minmax(0, 4fr);
-  column-gap: var(--col-gap);
-  align-items: center;
-}
-
-.dir-cols {
-  grid-template-columns: var(--trip-year) minmax(0, 2fr) minmax(0, 3fr) 64px minmax(0, 4fr);
-  padding: 8px 0;
-  font-weight: 700;
-  animation: rise 300ms var(--ease) both;
-}
-
-.dir-cols::after,
-.dir-item::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  border-bottom: 1px solid var(--rule);
-  transform-origin: left;
-}
-
-.dir-cols::after {
-  border-bottom-color: var(--ink);
-  animation: draw 350ms var(--ease) both;
-}
-
-/* Rows rule themselves in as they scroll into view (Directory.tsx), a few at a time. */
-.dir-item::after {
-  transform: scaleX(0);
-  transition: transform 350ms var(--ease) calc(var(--i) * 50ms);
-}
-
-.dir-item[data-in="true"]::after {
-  transform: scaleX(1);
-}
-
-.dir-item:last-child::after {
-  display: none;
-}
-
-.trip-year {
-  display: grid;
-  grid-template-columns: var(--trip-year) minmax(0, 1fr);
-  column-gap: var(--col-gap);
-  align-items: start;
+/* The years are named by their own headings below, so the filter needs no label. */
+.dir .years {
   border-bottom: 1px solid var(--ink);
 }
 
-.trip-year-name {
-  margin: 0;
-  padding-top: 10px;
-  font-size: 40px;
+.dir .years-label {
+  display: none;
+}
+
+.dir-year {
+  padding: 32px 0 64px;
+}
+
+.dir-year-name {
+  margin: 0 0 20px;
+  font-size: 72px;
   line-height: 0.95;
   font-weight: 700;
   letter-spacing: -0.035em;
@@ -3170,7 +3128,7 @@ html:has(.pv) {
   animation: rise 300ms var(--ease) both;
 }
 
-.trip-year-name button {
+.dir-year-name button {
   padding: 0;
   border: 0;
   background: none;
@@ -3182,84 +3140,61 @@ html:has(.pv) {
   transition: opacity var(--dur-fast) ease, scale 150ms ease-out;
 }
 
-.trip-year-name button:hover {
+.dir-year-name button:hover {
   opacity: 0.65;
 }
 
-.dir-list {
+.dir-wall {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 15px;
-  font-variant-numeric: tabular-nums;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px var(--col-gap);
 }
 
-.dir-item {
-  position: relative;
-}
-
-.dir-row {
-  width: 100%;
-  min-height: 56px;
-  padding: 0;
-  border: 0;
-  background: none;
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-  opacity: 0;
-  transform: translateY(10px);
-  transition:
-    opacity 300ms ease calc(60ms + var(--i) * 50ms),
-    transform 300ms var(--ease) calc(60ms + var(--i) * 50ms),
-    color var(--dur-fast) ease;
-}
-
-.dir-item[data-in="true"] .dir-row {
-  opacity: 1;
-  transform: none;
-}
-
-[data-hovering="true"] .dir-row {
-  color: var(--muted);
-}
-
-[data-hovering="true"] .dir-item[data-hover="true"] .dir-row {
-  color: var(--ink);
-  font-weight: 700;
-}
-
-.trip-place {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.trip-strip {
+.dir-tile {
   display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 8px 0;
+  flex-direction: column;
+  text-decoration: none;
 }
 
-.trip-strip img {
+.dir-tile img,
+.sk-tile-photo {
   display: block;
-  width: 40px;
-  height: 40px;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  margin-bottom: 12px;
   object-fit: cover;
-  transition: width 220ms var(--ease);
 }
 
-/* The row in hand opens its photographs out to their landscape crop; the row keeps its height. */
-.dir-item[data-hover="true"] .trip-strip img {
-  width: 64px;
+.dir-tile img {
+  background: var(--faint);
+  transition: opacity var(--dur-fast) ease;
 }
 
-.trip-more {
-  margin-left: 6px;
-  font-size: 13px;
-  font-weight: 400;
+@media (hover: hover) {
+  .dir-tile:hover img {
+    opacity: 0.85;
+  }
+}
+
+/* Small enough that the longest names stay on one line, so the captions line up. */
+.dir-place {
+  font-size: 17px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.dir-when {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+  font-size: 15px;
   color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .dir-empty {
@@ -3267,69 +3202,48 @@ html:has(.pv) {
   color: var(--muted);
 }
 
-/* A phone: the year over its trips; each trip its first photograph, the place over the
-   dates, and the count. */
 @media (max-width: 767px) {
-  .dir-cols {
-    display: none;
+  .dir-head {
+    padding: 20px 0 16px;
   }
 
-  .trip-year {
-    display: block;
-    padding-bottom: 4px;
+  .dir-head h1 {
+    font-size: 12vw;
   }
 
-  .trip-year-name {
-    margin: 14px 0 6px;
-    padding: 0;
-    font-size: 32px;
+  .dir-sum {
+    font-size: 15px;
   }
 
-  .dir-row {
-    min-height: 64px;
-    grid-template-columns: 56px minmax(0, 1fr) auto;
-    grid-template-areas:
-      "strip place count"
-      "strip when count";
-    column-gap: 12px;
-    row-gap: 0;
-    align-content: center;
+  .dir-year {
+    padding: 24px 0 40px;
   }
 
-  .trip-strip {
-    grid-area: strip;
-    padding: 0;
+  .dir-year-name {
+    margin-bottom: 16px;
+    font-size: 48px;
   }
 
-  .trip-strip img,
-  .dir-item[data-hover="true"] .trip-strip img {
-    width: 56px;
-    height: 44px;
+  .dir-wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px var(--col-gap);
   }
 
-  .trip-strip img ~ img,
-  .trip-more {
-    display: none;
+  .dir-tile img,
+  .sk-tile-photo {
+    aspect-ratio: 1;
+    margin-bottom: 8px;
   }
 
-  .trip-place {
-    grid-area: place;
-    font-weight: 700;
-    align-self: end;
+  .dir-place {
+    font-size: 16px;
   }
 
-  .trip-when {
-    grid-area: when;
-    color: var(--muted);
-    align-self: start;
-  }
-
-  .dir-row > span:nth-child(3) {
-    grid-area: count;
-  }
-
-  [data-hovering="true"] .dir-row {
-    color: inherit;
+  /* Side by side they don't fit half a phone. */
+  .dir-when {
+    flex-direction: column;
+    gap: 0;
+    font-size: 14px;
   }
 }
 
@@ -3381,7 +3295,6 @@ html:has(.pv) {
   display: flex;
   gap: 0.28em;
   height: 0.95em;
-  margin-left: calc(var(--i) * 6%);
 }
 
 .sk-row .sk {
@@ -3393,18 +3306,9 @@ html:has(.pv) {
   width: 5.5em;
 }
 
-.sk-cta {
-  width: 5em;
-  height: clamp(40px, 5vw, 72px);
-  flex: none;
-  margin-left: 45%;
-}
-
 .sk-hero-photo {
   flex: 1 1 0;
-  width: min(420px, 100%);
   min-height: 0;
-  max-height: 300px;
 }
 
 .sk-year {
@@ -3412,19 +3316,7 @@ html:has(.pv) {
   height: 36px;
 }
 
-.sk-trip {
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: var(--col-gap);
-  min-height: 56px;
-  border-bottom: 1px solid var(--rule);
-}
 
-.sk-trip-photo {
-  width: 40px;
-  height: 40px;
-}
 
 .sk-echo {
   width: 2.2em;
@@ -3466,7 +3358,6 @@ html:has(.pv) {
 
 /* Pictures still on their way sit on a tone of their own rather than on nothing. */
 .landing-photo,
-.trip-strip img,
 .admin-card img {
   background: var(--faint);
 }
@@ -3477,38 +3368,9 @@ html:has(.pv) {
     justify-content: space-around;
     gap: 0;
     height: 1.9em;
-    margin-left: calc(var(--i) * 5vw);
   }
 
-  .sk-row:nth-child(4) {
-    display: none;
-  }
 
-  .sk-cta {
-    order: 3;
-    width: 100%;
-    height: 64px;
-    margin-left: 0;
-  }
-
-  .sk-hero-photo {
-    width: 100%;
-    max-height: none;
-  }
-
-  .sk-trip {
-    grid-template-columns: 56px minmax(0, 1fr);
-    grid-template-rows: auto auto;
-    column-gap: 12px;
-    min-height: 64px;
-    align-content: center;
-  }
-
-  .sk-trip-photo {
-    grid-row: span 2;
-    width: 56px;
-    height: 44px;
-  }
 
   .sk-year {
     height: 30px;
