@@ -17,10 +17,13 @@ export function parseYear(value: string | string[] | null | undefined): number |
   return year >= 1800 && year <= 2200 ? year : null;
 }
 
-/** The photo's year, by date taken; UNDATED when it has none. */
+/**
+ * The photo's year, by date taken; UNDATED when it has none. Read as stored (UTC), not in the
+ * viewer's timezone: a photo dated 1 January would fall in the year before across the Americas.
+ */
 export function yearOf(photo: { date?: string | null }): number {
   if (!photo.date) return UNDATED;
-  const y = new Date(photo.date).getFullYear();
+  const y = new Date(photo.date).getUTCFullYear();
   return Number.isFinite(y) ? y : UNDATED;
 }
 

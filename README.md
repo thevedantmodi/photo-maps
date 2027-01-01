@@ -4,14 +4,14 @@ An interactive map of geotagged travel photos. Photos are hung on a Mapbox map l
 
 ## Features
 
-- **Landing** — `/`: the title set four times over, stepping right and fading like an echo, then Enter. Below the first screen, the newest photographs develop as they scroll into view, the years rule themselves out, and Enter comes round again. Old `/#<slug>` photo links are forwarded to `/p/<slug>`.
+- **Landing** — `/`: the title across the page, then the featured photograph filling the rest of the first screen, with Enter on it. Below the first screen, the newest photographs develop as they scroll into view, the years rule themselves out, and Enter comes round again. Old `/#<slug>` photo links are forwarded to `/p/<slug>`.
 - **Map** — `/map`: Mapbox GL (Outdoors by day, a custom dark style by night) with Supercluster clustering. On first load the photos are hung one by one in date order. Clicking a small group (up to 12 photos), or photos taken at the same spot, fans them out in a wheel around it; bigger groups zoom in.
 - **Browse** — a year filter whose brackets slide to the chosen year, a search box that flies the map to a place (its name rises in large type), and 3D terrain.
-- **Directory** — `/directory`: every place, numbered, with years, number of photos and the most recent; a row opens the map there (`/map?lon=&lat=&z=`).
+- **Directory** — `/directory`: a wall of places by year: one tile per location for each year it was photographed, with its most recent photo, dates and number of photos; a tile opens the map there (`/map?lon=&lat=&z=`).
 - **Place names** — named by Mapbox reverse geocoding, with hand-named custom places (reefs, open ocean, remote parks) taking precedence.
 - **Photo page** — `/p/<friendly_name>`, one design everywhere. Opened from the map it's drawn over it (an intercepted route, so the map isn't reloaded): the photo grows out of the clicked thumbnail and shrinks back on close; on a phone, drag it down to close.
 - **Sharing** — `/api/share/<slug>?theme=dark|light` serves a 1080×1920 story card in the theme on screen (rendered with `next/og`, both themes precomputed into R2 at upload/edit time, falling back to a live render). Link previews use the dark card.
-- **Wrapped** — `/wrapped/<year>`: the year as a full-screen story about Vedant, in the third person: 15 slides told with the landing's motion (rows step in, photos develop, rules draw). Tap or swipe through it, hold to pause, or use the arrow keys; a photo opens its page over the story, and Close comes back to the same slide. The counts come from the published photos; the chapters, chosen photos and wording live in `src/lib/wrapped.ts`, and opening dates in `src/lib/wrappedDates.ts`. The site header links to it from the opening date until the end of January. Photos are cropped from the middle unless the year's `crops` aims them (a point and an optional zoom). `/api/wrapped/<year>/card` serves its 1080×1920 share card (photographs and locations).
+- **Wrapped** — `/wrapped/<year>`: the year as a full-screen story about Vedant, in the third person: 15 slides told with the landing's motion (rows step in, photos develop, rules draw). Tap or swipe through it, hold to pause, or use the arrow keys; a photo opens its page over the story, and Close comes back to the same slide. The counts come from the published photos; the chapters, chosen photos and wording live in `src/lib/wrapped.ts`, and opening dates in `src/lib/wrappedDates.ts`. Photos are cropped from the middle unless the year's `crops` aims them (a point and an optional zoom). `/api/wrapped/<year>/card` serves its 1080×1920 share card (photographs and locations).
 - **Light | Dark** — follows the system until chosen; switching dims the page like gallery lights while the map restyles.
 - **Follow** — `/feed.xml` RSS feed of recent photos, and an email signup under Subscribe in the menu (double opt-in through Resend) with a weekly digest that only goes out when there are new photos.
 - **Admin** at `/admin` (HTTP Basic Auth) with these tabs:
@@ -53,7 +53,7 @@ src/
   app/
     page.tsx                 landing
     map/                     the map, plus @modal/(..)p: the photo page drawn over it
-    directory/               every place, as a table
+    directory/               every place, as a wall of photos
     p/[friendly_name]/       per-photo page (standalone)
     admin/                   admin UI (Upload / Manage / Places / Home view / Landing photo)
     api/

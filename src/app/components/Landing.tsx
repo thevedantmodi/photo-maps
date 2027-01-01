@@ -9,8 +9,6 @@ import SiteHeader, { openSubscribe } from './SiteHeader';
 import { preloadMap } from './MapWrapper';
 import { usePendingOpen } from '../hooks/usePendingOpen';
 
-const ROWS = [0, 1, 2, 3];
-
 /** How long the rows take to slide off before the map takes over. */
 const LEAVE_MS = 420;
 
@@ -43,8 +41,8 @@ function CropMarks() {
 }
 
 /**
- * The entrance: the title four times over, each line stepping right and fading like an
- * echo, then Enter. Below the first screen, the newest photographs develop as they scroll
+ * The entrance: the title across the page, then the featured photograph filling the rest
+ * of the first screen, with Enter on it. Below the first screen, the newest photographs develop as they scroll
  * into view, the years rule themselves out, and Enter comes round again. The intro and
  * scroll animations are CSS (globals.css, "Landing" and "Scroll reveals"); this component
  * handles leaving for the map.
@@ -108,22 +106,21 @@ export default function Landing({ photo, years, recent }: LandingProps) {
 
           <h1 className="sr-only">Photos by Vedant Modi</h1>
           <div className="landing-rows" aria-hidden="true">
-            {ROWS.map((i) => (
-              <span key={i} className="landing-row" style={{ '--i': i } as React.CSSProperties}>
-                <span>Photos by</span>
-                <span>Vedant Modi</span>
-              </span>
-            ))}
+            <span className="landing-row">
+              <span>Photos by</span>
+              <span>Vedant Modi</span>
+            </span>
           </div>
 
-          <Link href="/map" className="landing-enter" onClick={enter}>
-            Enter <span className="arrow" aria-hidden="true">→</span>
-          </Link>
-
-          {photo && (
-            // eslint-disable-next-line @next/next/no-img-element -- served from R2, already sized
-            <img className="landing-photo" src={photo.url} alt="" style={{ objectPosition: photo.position }} />
-          )}
+          <div className="landing-frame" data-photo={photo !== null}>
+            {photo && (
+              // eslint-disable-next-line @next/next/no-img-element -- served from R2, already sized
+              <img className="landing-photo" src={photo.url} alt="" style={{ objectPosition: photo.position }} />
+            )}
+            <Link href="/map" className="landing-enter" onClick={enter}>
+              Enter <span className="arrow" aria-hidden="true">→</span>
+            </Link>
+          </div>
         </section>
 
         <footer className="landing-foot">
