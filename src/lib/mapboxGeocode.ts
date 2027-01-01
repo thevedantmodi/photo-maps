@@ -1,7 +1,7 @@
 import { CustomPlace, findCustomPlace, searchCustomPlaces } from "./customPlaces";
 import { offsetPoint } from "./gps";
 
-const CACHE_KEY = "photo-maps:geocode-cache:v1";
+const CACHE_KEY = "photo-maps:geocode-cache:v2";
 
 type CacheMap = Record<string, string>;
 
@@ -30,26 +30,50 @@ function keyFor(lon: number, lat: number) {
 }
 
 export interface Lookup {
-  name: string; // "New York, New York"
+  name: string; // "Burlington, Vermont", "Vienna, Austria"
   isPlace: boolean; // a town/city, not just a region or country
+}
+
+interface GeocodeFeature {
+  text?: string;
+  context?: { id: string; text: string; short_code?: string }[];
+}
+
+/** Countries whose Mapbox name is longer than the one people use. */
+const COUNTRY_NAMES: Record<string, string> = { cn: "China" };
+
+/**
+ * One format for every place: "Place, State" in the United States and "Place, Country"
+ * elsewhere, or the name alone where the two would match (Hong Kong). Custom places are
+ * typed by hand in the admin and should follow the same format.
+ */
+export function placeLabel(feature: GeocodeFeature): string | null {
+  const { text, context = [] } = feature;
+  if (!text) return null;
+  const country = context.find((c) => c.id.startsWith("country"));
+  const code = country?.short_code?.toLowerCase();
+  const region = context.find((c) => c.id.startsWith("region"));
+  const area =
+    code === "us" && region
+      ? region.text
+      : ((code && COUNTRY_NAMES[code]) ?? country?.text ?? context[context.length - 1]?.text);
+  return area && area !== text ? `${text}, ${area}` : text;
 }
 
 /** One Mapbox reverse lookup; null when Mapbox has nothing at the point. */
 export async function lookupPlace(lon: number, lat: number, token: string): Promise<Lookup | null> {
   const res = await fetch(
     `https://api.mapbox.com/geocoding/v5/mapbox.places/${lon},${lat}.json` +
-      `?types=place,region,country&access_token=${token}`,
+      `?types=place,region,country&language=en&access_token=${token}`,
   );
   if (!res.ok) return null;
   const data = await res.json();
   const feature = data.features?.[0];
-  const fullName: string | undefined = feature?.place_name;
-  if (!fullName) return null;
+  const name = feature && placeLabel(feature);
+  if (!name) return null;
 
-  // "New York, New York, United States" -> "New York, New York"
-  const short = fullName.split(",").slice(0, 2).join(",").trim();
   const isPlace = (feature.place_type as string[] | undefined)?.includes("place") ?? false;
-  return { name: short, isPlace };
+  return { name, isPlace };
 }
 
 const RING_KM = [25, 50, 100];
@@ -78,7 +102,7 @@ async function nearestPlace(lon: number, lat: number, token: string): Promise<st
 
 /**
  * Names a point for the sidebar: a hand-named custom place if one covers it,
- * else Mapbox's name ("New York, NY"), else "Near <closest town>". Mapbox
+ * else Mapbox's name ("Burlington, Vermont"), else "Near <closest town>". Mapbox
  * results are cached in localStorage so repeat visits don't re-fetch.
  */
 export async function reverseGeocode(

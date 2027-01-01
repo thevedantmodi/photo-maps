@@ -20,9 +20,9 @@ test("a place appears once per year, however far apart its photos are", () => {
   assert.deepEqual(years[0].places.map((p) => [p.cover.id, p.count]), [["d", 1], ["b", 2]]);
 });
 
-test("dates read as a day, days in a month, or months", () => {
-  assert.equal(placeDates({ from: "2026-03-12", to: "2026-03-12" }), "12 March");
-  assert.equal(placeDates({ from: "2026-03-10", to: "2026-03-19" }), "10–19 March");
+test("dates are always months", () => {
+  assert.equal(placeDates({ from: "2026-06-20", to: "2026-06-20" }), "June");
+  assert.equal(placeDates({ from: "2026-03-10", to: "2026-03-19" }), "March");
   assert.equal(placeDates({ from: "2026-07-29", to: "2026-12-16" }), "July – December");
   assert.equal(placeDates({ from: null, to: null }), "No date");
 });

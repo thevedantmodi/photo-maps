@@ -76,14 +76,11 @@ const MONTHS = [
 ];
 
 /**
- * "12 March", "10–19 March", or "July – December" when it runs over months: by then it's
- * usually several visits, so exact days would read as one long stay.
+ * The months it was photographed in: "June", or "July – December". The year is the heading
+ * above, and a range of days would read as one long stay when it's usually several visits.
  */
 export function placeDates({ from, to }: Pick<PlaceYear, "from" | "to">): string {
   if (!from || !to) return "No date";
-  const [, m1, d1] = from.split("-").map(Number);
-  const [, m2, d2] = to.split("-").map(Number);
-  if (from === to) return `${d1} ${MONTHS[m1 - 1]}`;
-  if (m1 === m2) return `${d1}–${d2} ${MONTHS[m1 - 1]}`;
-  return `${MONTHS[m1 - 1]} – ${MONTHS[m2 - 1]}`;
+  const [first, last] = [from, to].map((d) => MONTHS[Number(d.slice(5, 7)) - 1]);
+  return first === last ? first : `${first} – ${last}`;
 }

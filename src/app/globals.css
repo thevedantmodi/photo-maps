@@ -3179,8 +3179,9 @@ html:has(.pv) {
   }
 }
 
+/* Small enough that the longest names stay on one line, so the captions line up. */
 .dir-place {
-  font-size: 20px;
+  font-size: 17px;
   line-height: 1.2;
   font-weight: 700;
   letter-spacing: -0.01em;
