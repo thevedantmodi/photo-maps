@@ -1,0 +1,26 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  /* Geist and --ink / --bg (dark theme) as on the site's share cards. */
+  @font-face { font-family: Geist; font-weight: 400; src: url(../src/app/fonts/Geist-Regular.ttf); }
+  @font-face { font-family: Geist; font-weight: 600; src: url(../src/app/fonts/Geist-SemiBold.ttf); }
+  :root { --ink: #ededed; }
+  body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; position: relative;
+         font-family: Geist, sans-serif; color: var(--ink); text-align: center; }
+  /* 9:16 window on the 3:2 original: 452px in from the left of 1600. */
+  img { width: 1080px; height: 1920px; object-fit: cover; object-position: 45.2% 50%; display: block; }
+  /* Light shade behind the text only. */
+  .shade { position: absolute; inset: 0;
+           background: linear-gradient(rgba(28,28,28,.35), rgba(28,28,28,.18) 28%, transparent 40%); }
+  .text { position: absolute; top: 290px; left: 64px; right: 64px;
+          text-shadow: 0 2px 18px rgba(28,28,28,.45); }
+  h1 { margin: 0; font-weight: 600; font-size: 68px; line-height: 1.2; letter-spacing: -2px; }
+  h1 span { display: block; font-size: 100px; letter-spacing: -3px; white-space: nowrap; }
+  p { margin: 26px 0 0; font-size: 38px; letter-spacing: -0.5px; }
+</style>
+<img src="photo.jpg" alt="">
+<div class="shade"></div>
+<div class="text">
+  <h1>My 2027 resolution?<span>7008 × 4672 📸</span></h1>
+  <p>Every shot pinned where I took it</p>
+</div>
