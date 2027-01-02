@@ -19,6 +19,7 @@ import { reverseGeocode } from "@/lib/mapboxGeocode";
 import { shareVersion } from "@/lib/shareVersion";
 import { photoAlt, photoTitle } from "@/lib/alt";
 import type { CustomPlace } from "@/lib/customPlaces";
+import { titleWidth } from "@/lib/titleWidth";
 import type { Photo } from "../types";
 
 const EASE = "cubic-bezier(0.2, 0, 0, 1)";
@@ -579,7 +580,9 @@ export default function PhotoView({ photo, places, mode, prev, next, year: filte
       const toRatio = sideRatio[dir === 1 ? "next" : "prev"] ?? null;
       const h1 = titleRef.current;
       const words = wordsRef.current;
-      const style = h1 ? getComputedStyle(h1) : null;
+      // The size is on the words, not the heading (globals.css).
+      const line = h1?.querySelector(".pv-new");
+      const style = line ? getComputedStyle(line) : null;
       const metrics = h1 && style
         ? { titleFont: style.fontSize, titleLineHeight: style.lineHeight, titleHeight: h1.offsetHeight }
         : null;
@@ -1272,7 +1275,9 @@ export default function PhotoView({ photo, places, mode, prev, next, year: filte
           ref={titleRef}
           id="pv-title"
           className="pv-title"
-          // Long captions step down in size so the photo stays on the first screen.
+          // Its width on one line, which globals.css sizes it to fit. One too long even for
+          // the smallest size wraps, stepping down by length so the photo stays on screen.
+          style={{ "--title-w": titleWidth(shown.title) } as React.CSSProperties}
           data-length={shown.title.length > 70 ? "long" : shown.title.length > 30 ? "mid" : undefined}
         >
           {ghost && ghost.title !== shown.title && (
